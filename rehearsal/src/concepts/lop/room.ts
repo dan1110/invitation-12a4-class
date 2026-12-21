@@ -1,0 +1,163 @@
+import * as THREE from "three";
+import { EVENT } from "@/content/event";
+import { PHOTOS, photoUrl } from "@/content/media";
+import { canvasTex, damp, fontOf, loadImg, makeStage } from "@/shared/three";
+
+type V = [number, number, number];
+/** Chặng máy quay. fit = bề ngang (mét) phải lọt khung hình, để dọc hay ngang đều thấy đủ. */
+const STOPS: Record<string, { look: V; dir: V; fit: number; min: number; max: number }> = {
+  trong: { look: [3.0, 1.35, -4.9], dir: [-0.35, 0.16, 1], fit: 2.0, min: 2.3, max: 5 },
+  mo: { look: [0, 1.95, -6.3], dir: [0.05, 0.02, 1], fit: 6.1, min: 5.4, max: 11.5 },
+  thiep: { look: [-1.35, 0.95, -0.15], dir: [0.1, 1.05, 0.95], fit: 1.5, min: 2.15, max: 2.6 },
+  timeline: { look: [-3.2, 2.15, -4.6], dir: [0.75, 0.1, 1], fit: 4.4, min: 5, max: 8 },
+  album: { look: [0, 2.0, 6.3], dir: [0, 0, -1], fit: 5.7, min: 5.6, max: 9 },
+  tro: { look: [0, 1.9, -6], dir: [-0.18, 0.12, 1], fit: 6.1, min: 7, max: 11.4 },
+  rsvp: { look: [1.4, 0.8, 0.2], dir: [-0.35, 0.55, 1], fit: 2.2, min: 2.5, max: 3.6 },
+  ket: { look: [0, 1.6, -5], dir: [0.12, 0.2, 1], fit: 6.4, min: 9.5, max: 11 },
+};
+const SKY = [[16, "#ffc46b", "#ffb765", 5.2], [17, "#ff8f4d", "#ff8b45", 4.6], [18, "#c2473f", "#e0563d", 2.2], [19.5, "#3a1b3e", "#6b4a8a", 0.7], [22, "#140c22", "#5a5f9a", 0.6], [27, "#140c22", "#5a5f9a", 0.6], [29, "#e79a78", "#ffb08a", 1.8]] as const;
+
+export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void) {
+  const chalk = await fontOf("--f-shan");
+  const S = { stop: "trong", hour: 16, talk: 0 as 0 | 1 | 2, hit: 0, open: 0 };
+  const cur = { p: new THREE.Vector3(0.8, 1.9, 0), l: new THREE.Vector3(3, 1.3, -4.9), hour: 16, open: 0 };
+  let first = true;
+  const st = makeStage(host, frame), { scene, camera } = st;
+  const M = (c: string, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const mat = { wall: M("#f0dcae"), wain: M("#8a2a36"), wood: M("#b8703f", 0.6), dark: M("#7c4426", 0.7), floor: M("#c58a68", 0.55), white: M("#fbf3e2"), iron: M("#4a2028"), red: M("#b8232a", 0.5), skin1: M("#f2c9a0"), skin2: M("#dba077"), hair: M("#22120f", 0.6), black: M("#1b1414") };
+  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+  // --- phòng: x -5..5, z -6.5..6.5, cao 4.2 ---
+  const tile = canvasTex(512, 512, (c) => { c.fillStyle = "#c48a66"; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#bd7f5b" : "#cd9570"; c.fillRect(i * 128 + 2, j * 128 + 2, 124, 124); } });
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(5, 6.5); mat.floor.map = tile; mat.floor.color.set("#fff");
+  box(10.4, 0.2, 13.4, mat.floor, 0, -0.1, 0); box(10.4, 0.2, 13.4, M("#f7ead0"), 0, 4.3, 0).castShadow = false;
+  for (const z of [-6.6, 6.6]) { box(10.4, 4.2, 0.2, mat.wall, 0, 2.1, z); box(10, 1, 0.05, mat.wain, 0, 0.5, z - Math.sign(z) * 0.12); }
+  box(0.2, 4.2, 13.4, mat.wall, 5.1, 2.1, 0); box(0.05, 1, 13, mat.wain, 4.98, 0.5, 0);
+  // tường trái có 3 cửa sổ
+  box(0.2, 1, 13.4, mat.wain, -5.1, 0.5, 0); box(0.2, 1, 13.4, mat.wall, -5.1, 3.7, 0);
+  for (const [z, w] of [[-5.75, 1.9], [-2.2, 1.2], [1.2, 1.2], [5.1, 3.2]]) box(0.2, 2.2, w, mat.wall, -5.1, 2.1, z);
+  for (const z of [-3.8, -0.5, 2.55]) {
+    for (let i = -3; i <= 3; i++) box(0.03, 2.2, 0.03, mat.iron, -5.1, 2.1, z + i * 0.28);
+    box(0.05, 0.05, 2.1, mat.iron, -5.1, 2.1, z);
+    for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(-4.98, 2.1, z + s * 1.05); g.rotation.y = s * -1.15; box(0.05, 2.1, 0.95, mat.wain, 0, 0, s * -0.48 + s * 0.95, g); for (let k = -4; k < 5; k++) box(0.08, 0.03, 0.8, mat.dark, 0, k * 0.21, s * 0.47, g); scene.add(g); }
+  }
+  const skyM = new THREE.MeshBasicMaterial({ color: "#ffc46b" }); const sky = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), skyM); sky.position.set(-14, 4, 0); sky.rotation.y = Math.PI / 2; scene.add(sky);
+  const treeM = new THREE.MeshBasicMaterial({ color: "#8a2f2a" });
+  for (const [x, y, z, r] of [[-9, 1.2, -5, 1.7], [-10, 2, -2.4, 1.5], [-9, 0.8, 1, 1.8], [-10, 2.2, 3.6, 1.6]]) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), treeM); t.position.set(x, y, z); scene.add(t); }
+
+  // --- bảng phấn ---
+  const paint = (c: CanvasRenderingContext2D) => {
+    const W = 2048, H = 900; c.fillStyle = "#263a33"; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(230,235,220,${0.012 + (i % 4) * 0.006})`; c.beginPath(); c.ellipse((i * 397) % W, (i * 211) % H, 260, 34, i, 0, 7); c.fill(); }
+    c.textAlign = "center"; c.fillStyle = "#f4efe0"; c.font = `700 84px ${chalk}`; c.fillText(`${EVENT.time}, ${EVENT.solarLabel}`, W / 2, 104);
+    c.font = `800 176px ${chalk}`; c.fillText("10 Năm Thanh Xuân", W / 2, 300);
+    c.fillStyle = "#ff9d8a"; c.font = `800 300px ${chalk}`; c.fillText("12A4", W / 2, 590);
+    c.strokeStyle = "#ffd98a"; c.lineWidth = 9; c.lineCap = "round"; c.beginPath(); c.moveTo(690, 640); c.quadraticCurveTo(1010, 610, 1370, 646); c.stroke();
+    c.fillStyle = "#f4efe0"; c.font = `600 74px ${chalk}`; c.fillText(EVENT.venue, W / 2, 760);
+    c.textAlign = "left"; c.font = `500 44px ${chalk}`; c.fillText("Vắng: 0", 66, 640); c.fillText("(vắng có phép", 66, 704); c.fillText("vẫn tính là có)", 66, 760);
+    c.textAlign = "right"; c.fillText("Trực nhật:", W - 70, 640); c.fillText("MC 2 (trốn rồi)", W - 70, 704);
+    c.textAlign = "left";
+  };
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 2.5), new THREE.MeshStandardMaterial({ map: canvasTex(2048, 900, paint), roughness: 0.95 })); board.position.set(0, 2.2, -6.4); board.receiveShadow = true; scene.add(board);
+  box(5.95, 0.12, 0.12, mat.dark, 0, 3.5, -6.42); box(5.95, 0.12, 0.2, mat.dark, 0, 0.92, -6.38); for (const x of [-2.92, 2.92]) box(0.12, 2.6, 0.12, mat.dark, x, 2.2, -6.42);
+  for (const [x, c] of [[-0.6, "#fff"], [-0.4, "#ff9d8a"], [0.9, "#ffd98a"]] as const) box(0.12, 0.025, 0.025, M(c), x, 1, -6.32);
+  box(7.6, 0.16, 1.9, mat.dark, 0, 0.08, -5.5);
+
+  // --- đồng hồ (kim chạy theo giờ của lịch trình) ---
+  const clock = new THREE.Group(); clock.position.set(-3.95, 3.2, -6.42);
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 40), [mat.red, new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (c) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#3b1219"; c.font = `800 38px ${chalk}`; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 1; i < 13; i++) c.fillText(String(i), 128 + Math.sin((i / 6) * Math.PI) * 94, 130 - Math.cos((i / 6) * Math.PI) * 94); }) }), mat.red]);
+  face.rotation.set(Math.PI / 2, Math.PI / 2, 0, "XYZ"); clock.add(face);
+  const hand = (l: number, w: number, c: string) => { const g = new THREE.Group(); box(w, l, 0.02, M(c), 0, l / 2 - 0.04, 0.06, g); clock.add(g); return g; }; const hH = hand(0.26, 0.045, "#1b1414"), hM = hand(0.4, 0.028, "#b8232a"); scene.add(clock);
+
+  // --- bàn ghế ---
+  for (const x of [-1.9, 1.9]) for (let r = 0; r < 4; r++) {
+    const z = -2.6 + r * 1.75, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.sin(x * 9 + r * 5) * 0.035; scene.add(g);
+    box(2.1, 0.06, 0.62, mat.wood, 0, 0.82, 0, g); box(2, 0.3, 0.04, mat.wood, 0, 0.62, -0.26, g); box(2.1, 0.05, 0.34, mat.wood, 0, 0.47, 0.72, g);
+    for (const sx of [-0.92, 0.92]) { box(0.07, 0.8, 0.5, mat.dark, sx, 0.4, 0, g); box(0.07, 0.45, 0.28, mat.dark, sx, 0.22, 0.72, g); }
+  }
+  const nameTag = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.3), new THREE.MeshStandardMaterial({ map: canvasTex(480, 200, (c) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, 480, 200); c.fillStyle = "#8a2a36"; c.fillRect(0, 0, 480, 40); c.font = `700 62px ${chalk}`; c.textAlign = "center"; c.fillText("Chỗ của bạn", 240, 135); }) })); nameTag.rotation.x = -Math.PI / 2; nameTag.position.set(1.5, 0.856, 0.85); scene.add(nameTag);
+
+  // --- tấm thiệp trên bàn, tự mở khi máy quay tới ---
+  const inv = new THREE.Group(); inv.position.set(-1.35, 0.862, -0.1); inv.rotation.y = 0.08; scene.add(inv); 
+  const inside = canvasTex(700, 940, (c) => { c.fillStyle = "#fffaf0"; c.fillRect(0, 0, 700, 940); c.strokeStyle = "#8a2a36"; c.lineWidth = 6; c.strokeRect(28, 28, 644, 884); c.textAlign = "center"; c.fillStyle = "#8a2a36"; c.font = `600 48px ${chalk}`; c.fillText("Mời bạn về lớp", 350, 140); c.font = `800 215px ${chalk}`; c.fillText("12A4", 350, 350); c.font = `700 60px ${chalk}`; c.fillStyle = "#1b1414"; c.font = `800 120px ${chalk}`; c.fillText(EVENT.time, 350, 490); c.font = `700 56px ${chalk}`; c.fillText(EVENT.solarLabel, 350, 570); c.fillText(EVENT.lunarDate, 350, 640); c.font = `700 48px ${chalk}`; c.fillText(EVENT.venue, 350, 705); c.font = `500 42px ${chalk}`; c.fillText("Trắng, đen, be", 350, 760); [["#fff"], ["#1b1414"], ["#d9c3a0"]].forEach(([f], i) => { c.fillStyle = f; c.strokeStyle = "#1b1414"; c.lineWidth = 3; c.beginPath(); c.arc(260 + i * 90, 825, 32, 0, 7); c.fill(); c.stroke(); }); });
+  const cover = canvasTex(700, 940, (c) => { c.fillStyle = "#9c2434"; c.fillRect(0, 0, 700, 940); c.strokeStyle = "#f3d7ad"; c.lineWidth = 5; c.strokeRect(34, 34, 632, 872); c.fillStyle = "#fbecce"; c.textAlign = "center"; c.font = `800 92px ${chalk}`; c.fillText("Gửi", 350, 400); c.fillText("người nhà", 350, 510); });
+  const sheet = (m: THREE.Texture) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.832), new THREE.MeshStandardMaterial({ map: m, roughness: 0.9, side: THREE.FrontSide })); o.rotation.x = -Math.PI / 2; o.castShadow = o.receiveShadow = true; return o; };
+  inv.add(sheet(inside)); const flap = new THREE.Group(); flap.position.set(-0.31, 0.006, 0); const cv = sheet(cover); cv.position.x = 0.31; flap.add(cv); const lining = sheet(canvasTex(700, 940, (c) => { c.fillStyle = "#f3dcb0"; c.fillRect(0, 0, 700, 940); c.fillStyle = "#8a2a36"; c.textAlign = "center"; c.font = `700 62px ${chalk}`; ["Tới được thì gặp.", "Không tới được", "thì vẫn là", "người nhà."].forEach((s, i) => c.fillText(s, 350, 370 + i * 88)); })); lining.rotation.set(Math.PI / 2, 0, Math.PI); lining.position.set(0.31, -0.002, 0); flap.add(lining); inv.add(flap);
+
+  // --- trống trường ---
+  const drum = new THREE.Group(); drum.position.set(3.0, 1.35, -4.9); drum.rotation.z = 0.0; drum.rotation.y = -0.33;
+  const prof = [0.5, 0.6, 0.65, 0.66, 0.65, 0.6, 0.5].map((r, i) => new THREE.Vector2(r, -0.6 + i * 0.2)); const barrel = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), mat.red); barrel.rotation.x = Math.PI / 2; barrel.castShadow = true; drum.add(barrel);
+  const skin = new THREE.Mesh(new THREE.CircleGeometry(0.5, 36), new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (c) => { c.fillStyle = "#f3dcae"; c.fillRect(0, 0, 512, 512); c.fillStyle = "#d8b67c"; c.beginPath(); c.arc(256, 256, 120, 0, 7); c.fill(); c.fillStyle = "#8a2a36"; c.font = `800 92px ${chalk}`; c.textAlign = "center"; c.fillText("12A4", 256, 288); }) })); skin.position.z = 0.606; drum.add(skin);
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, n = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), mat.black); n.position.set(Math.cos(a) * 0.525, Math.sin(a) * 0.525, 0.55); drum.add(n); }
+  scene.add(drum); const leg = (x: number, r: number) => { const l = box(0.09, 1.5, 0.09, mat.dark, 3 + x, 0.72, -4.9); l.rotation.z = r; }; leg(-0.52, 0.2); leg(0.52, -0.2); box(1.25, 0.09, 0.5, mat.dark, 3, 0.62, -4.9);
+
+  // --- hai MC tí hon ---
+  const sph = (r: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; p.add(o); return o; };
+  const mk = (who: 1 | 2, x: number) => {
+    const g = new THREE.Group(), sk = who === 1 ? mat.skin1 : mat.skin2; g.position.set(x, 0.16, -4.75); scene.add(g);
+    for (const s of [-1, 1]) { box(0.11, 0.26, 0.13, mat.black, s * 0.09, 0.13, 0, g); const a = box(0.09, 0.32, 0.1, who === 1 ? mat.wain : mat.white, s * 0.27, 0.45, 0.02, g); a.rotation.z = s * (who === 2 && s > 0 ? 2.4 : 0.35); if (who === 2 && s > 0) a.position.set(0.32, 0.66, 0.02); }
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.42, 20), who === 1 ? mat.wain : mat.white); body.position.y = 0.44; body.castShadow = true; g.add(body);
+    const head = new THREE.Group(); head.position.y = 0.93; g.add(head); sph(0.33, sk, 0, 0, 0, head, 1.08, 0.96, 0.95);
+    sph(0.345, mat.hair, 0, 0.065, -0.05, head, 1.09, 0.98, 0.96); 
+    for (const s of [-1, 1]) { sph(0.036, mat.black, s * 0.125, -0.02, 0.315, head, 1, 1.25, 0.5); sph(0.06, sk, s * 0.355, -0.04, 0, head); if (who === 1) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 8, 28), mat.red); t.position.set(s * 0.125, -0.02, 0.335); head.add(t); } }
+    const mouth = new THREE.Mesh(new THREE.CircleGeometry(who === 1 ? 0.035 : 0.075, 20, Math.PI, Math.PI), new THREE.MeshBasicMaterial({ color: "#5a1720" })); mouth.position.set(0, -0.12, 0.318); head.add(mouth);
+    if (who === 1) { for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.09, 4), mat.black); b.rotation.z = s * Math.PI / 2; b.position.set(s * 0.045, 0.61, 0.18); g.add(b); } }
+    else { for (const [a, h] of [[-0.7, 0.2], [-0.35, 0.26], [0, 0.3], [0.35, 0.26], [0.7, 0.2]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.085, h, 8), mat.hair); c.position.set(Math.sin(a) * 0.34, Math.cos(a) * 0.36, 0); c.rotation.z = -a; head.add(c); } const band = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.026, 8, 40), mat.red); band.rotation.x = Math.PI / 2 - 0.12; band.position.y = 0.13; band.scale.set(1.04, 0.98, 1); head.add(band); }
+    // xén bớt tóc phía trước mặt
+    sph(0.33, sk, 0, -0.05, 0.035, head, 1.0, 0.8, 0.93); return { g, head, mouth };
+  };
+  const mc = { 1: mk(1, -1.55), 2: mk(2, 1.15) };
+
+  // --- tường ảnh cuối lớp ---
+  const photos: THREE.Mesh[] = [];
+  PHOTOS.forEach((p, i) => { const g = new THREE.Group(), c = i % 4, r = Math.floor(i / 4); g.position.set(1.95 - c * 1.3, 2.65 - r * 1.22, 6.43); g.rotation.set(0, Math.PI, Math.sin(i * 7) * 0.07); scene.add(g);
+    box(1.14, 1.02, 0.02, mat.white, 0, 0, 0, g); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.765), new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.8 })); m.position.set(0, 0.07, 0.014); g.children[0].userData.i = m.userData.i = i; g.add(m); photos.push(m, g.children[0] as THREE.Mesh); sph(0.03, mat.red, 0, 0.47, 0.03, g);
+    loadImg(photoUrl(p)).then((im) => { if (!im) return; m.material = new THREE.MeshStandardMaterial({ map: canvasTex(512, 384, (x) => x.drawImage(im, 0, 0, 512, 384)), roughness: 0.8 }); }); });
+
+  // --- quạt trần, dây đèn ---
+  const fan = new THREE.Group(); fan.position.set(0, 3.75, -1.5); for (let i = 0; i < 3; i++) { const b = box(1.3, 0.02, 0.2, mat.white, 0.75, 0, 0); const h = new THREE.Group(); h.rotation.y = (i / 3) * 6.283; h.add(b); b.castShadow = false; fan.add(h); } sph(0.14, mat.white, 0, 0, 0, fan); scene.add(fan);
+  const bulbM = new THREE.MeshStandardMaterial({ color: "#ffe2a4", emissive: "#ff9a3c", emissiveIntensity: 0 }); const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 10, 8), bulbM, 66); const mx = new THREE.Matrix4(); let bi = 0;
+  for (const z of [-5.6, -3, -0.4]) { const pts: THREE.Vector3[] = []; for (let i = 0; i < 22; i++) { const u = i / 21, y = 3.95 - Math.abs(Math.sin(u * Math.PI * 3)) * 0.42; pts.push(new THREE.Vector3(-4.8 + u * 9.6, y, z)); mx.setPosition(-4.8 + u * 9.6, y - 0.06, z); bulbs.setMatrixAt(bi++, mx); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: "#3b1219" }))); }
+  scene.add(bulbs);
+
+  // --- ánh sáng ---
+  const hemi = new THREE.HemisphereLight("#fff0d2", "#a8604a", 1.5); scene.add(hemi);
+  const sun = new THREE.DirectionalLight("#ffb765", 5); sun.position.set(-11, 6.2, 2.5); sun.target.position.set(0, 0.4, -1.5); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 26 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+  const warm = [-4, 1].map((z) => { const l = new THREE.PointLight("#ffb45a", 0, 14, 1.4); l.position.set(0, 2.7, z); scene.add(l); return l; });
+  const back = new THREE.PointLight("#ffe2b8", 7, 8, 1.5); back.position.set(0, 3, 3.6); scene.add(back);
+  scene.background = new THREE.Color("#3b1219");
+
+  // --- máy bay giấy ---
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, -0.3, -0.2, 0.05, 0.2, 0, 0, 0.2, 0, 0, -0.3, 0, 0, 0.2, 0.2, 0.05, 0.2, 0, 0, -0.3, 0, -0.1, 0.2, 0, 0, 0.2], 3)); pg.computeVertexNormals();
+  const planes: { o: THREE.Mesh; t: number; a: THREE.Vector3; b: THREE.Vector3 }[] = []; const pm = new THREE.MeshStandardMaterial({ color: "#fffaf0", side: THREE.DoubleSide });
+
+  const A = new THREE.Color(), B = new THREE.Color(), tp = new THREE.Vector3(), tl = new THREE.Vector3();
+  let fovH = 1;
+  st.onSize((w, h) => { const portrait = w < h; camera.fov = portrait ? 62 : 44; fovH = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (w / h)); if (portrait) camera.setViewOffset(w, h, 0, h * 0.13, w, h); else camera.setViewOffset(w, h, -w * 0.0, h * 0.06, w, h); first = true; });
+
+  function frame(t: number, dt: number) {
+    const s = STOPS[S.stop] ?? STOPS.mo; tl.set(...s.look); const d = Math.min(s.max, Math.max(s.min, s.fit / 2 / Math.tan(fovH / 2)));
+    tp.set(...s.dir).normalize().multiplyScalar(d).add(tl); tp.x = THREE.MathUtils.clamp(tp.x, -4.6, 4.6); tp.z = THREE.MathUtils.clamp(tp.z, -6, 6.2); tp.y = THREE.MathUtils.clamp(tp.y, 0.6, 3.9);
+    const k = first ? 1e3 : 2.6; first = false; for (const q of ["x", "y", "z"] as const) { cur.p[q] = damp(cur.p[q], tp[q], k, dt || 0.016); cur.l[q] = damp(cur.l[q], tl[q], k * 1.15, dt || 0.016); }
+    camera.position.copy(cur.p); camera.position.x += Math.sin(t * 0.4) * 0.03; camera.position.y += Math.sin(t * 0.55) * 0.02; camera.lookAt(cur.l);
+    cur.hour = damp(cur.hour, S.hour, 2.4, dt); const h = cur.hour; let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < h) i++;
+    const [h0, c0, l0, p0] = SKY[i], [h1, c1, l1, p1] = SKY[i + 1], u = THREE.MathUtils.clamp((h - h0) / (h1 - h0), 0, 1);
+    skyM.color.copy(A.set(c0).lerp(B.set(c1), u)); sun.color.copy(A.set(l0).lerp(B.set(l1), u)); sun.intensity = p0 + (p1 - p0) * u; sun.position.y = 6.2 - Math.min(3, (h - 16) * 1.6);
+    const night = THREE.MathUtils.smoothstep(h, 17.2, 19) * (1 - THREE.MathUtils.smoothstep(h, 28, 29)); hemi.intensity = 1.5 - night * 1.05; warm.forEach((l) => (l.intensity = night * 7)); bulbM.emissiveIntensity = night * 0.9; treeM.color.set("#8a2f2a").lerp(B.set("#1c0c1a"), night); back.intensity = 7 + night * 5;
+    hH.rotation.z = -((h % 12) / 12) * 6.283; hM.rotation.z = -(h % 1) * 6.283;
+    cur.open = damp(cur.open, S.stop === "thiep" ? 1 : 0, 2.2, dt); flap.rotation.z = cur.open * 2.95;
+    fan.rotation.y += dt * 3; S.hit = Math.max(0, S.hit - dt * 2.2); const w = 1 + Math.sin(S.hit * 30) * S.hit * 0.07; drum.scale.set(w, w, 1); 
+    for (const n of [1, 2] as const) { const m = mc[n], on = S.talk === n; m.g.position.y = 0.16 + (on ? Math.abs(Math.sin(t * 7)) * 0.13 : 0); m.head.rotation.z = Math.sin(t * (n === 1 ? 1.1 : 2.3)) * (n === 1 ? 0.03 : 0.13); m.head.rotation.y = Math.sin(t * 0.7 + n) * 0.22 + (n === 1 ? 0.15 : -0.15); m.mouth.scale.y = on ? 1 + Math.abs(Math.sin(t * 13)) * 1.1 : 1; }
+    for (const p of planes) { if (p.t >= 1) continue; p.t = Math.min(1, p.t + dt * 0.75); const e = p.t; const pr = p.o.position.clone(); p.o.position.lerpVectors(p.a, p.b, e); p.o.position.y += Math.sin(e * Math.PI) * 0.8; p.o.position.x += Math.sin(e * 6.283) * 0.6; if (e < 1) p.o.lookAt(p.o.position.clone().multiplyScalar(2).sub(pr)), p.o.rotateY(Math.PI); }
+  }
+
+  const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+  st.start();
+  return {
+    go(stop: string) { S.stop = stop; }, hour(h: number) { S.hour = h; }, talk(w: 0 | 1 | 2) { S.talk = w; }, hit() { S.hit = 1; }, jump() { first = true; },
+    throwPlane() { const o = new THREE.Mesh(pg, pm); o.castShadow = true; scene.add(o); const n = planes.length; planes.push({ o, t: 0, a: camera.position.clone().add(new THREE.Vector3(0.3, -0.5, -0.8)), b: new THREE.Vector3(((n * 1.37) % 4.4) - 2.2, 1.5 + ((n * 0.61) % 1.5), -6.25) }); if (planes.length > 14) { const x = planes.shift()!; scene.remove(x.o); } },
+    tap(x: number, y: number) { if (S.stop !== "album") return; m2.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(m2, camera); const hit = ray.intersectObjects(photos)[0]; if (hit) onPhoto(hit.object.userData.i); },
+    dispose: st.dispose,
+  };
+}
+export type Room = Awaited<ReturnType<typeof buildRoom>>;

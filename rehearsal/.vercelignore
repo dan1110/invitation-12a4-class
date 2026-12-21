@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+tu-lieu-rieng
+gui-duyet
+scripts
+*.log
+.DS_Store

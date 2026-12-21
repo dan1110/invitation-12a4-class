@@ -24,7 +24,7 @@ function Phone({ onDone }: { onDone: () => void }) {
           <path d="M310 290Q390 290 380 200T372 120" fill="none" stroke="#4a101d" strokeWidth="7" strokeDasharray="7 5" className="day" />
           <g className="ong"><path d="M52 66Q200 6 348 66L372 118Q376 138 352 140H296Q276 140 278 118L276 100Q200 80 124 100L122 118Q124 140 104 140H48Q24 138 28 118Z" fill="#d6332f" /><path d="M70 72Q200 26 330 72" stroke="#f0776a" strokeWidth="7" fill="none" strokeLinecap="round" /></g></svg>
       </button>
-      {!up && <div className="dt-nut"><button className="nut" onClick={() => { setUp(true); at("mo"); }}>Nhấc máy</button><button onClick={() => egg("thoat")}>Giả bộ không nghe</button></div>}
+      {!up && <div className="dt-nut"><button className="nut" onClick={() => { setUp(true); at("mo"); }}>Nhấc máy</button><button onClick={() => egg("khongnghe")}>Giả bộ không nghe</button></div>}
       {up && <button className="dt-bo" onClick={onDone}>Biết rồi, đưa thiệp đây</button>}
     </div>
   );

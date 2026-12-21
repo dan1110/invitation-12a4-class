@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { EVENT } from "@/content/event";
 import { PHOTOS, photoUrl } from "@/content/media";
+import { dangReng } from "@/shared/chuong";
 import { canvasTex, damp, fontOf, loadImg, makeStage } from "@/shared/three";
 
 type V = [number, number, number];
 /** Chặng máy quay. fit = bề ngang (mét) phải lọt khung hình, để dọc hay ngang đều thấy đủ. */
 const STOPS: Record<string, { look: V; dir: V; fit: number; min: number; max: number }> = {
-  trong: { look: [3.0, 1.35, -4.9], dir: [-0.35, 0.16, 1], fit: 2.0, min: 2.3, max: 5 },
+  trong: { look: [3.1, 1.24, -5.0], dir: [-0.3, 0.42, 1], fit: 1.5, min: 2.6, max: 3 },
+  nghe: { look: [3.14, 1.86, -5.0], dir: [-0.3, 0.3, 1], fit: 1.75, min: 2.9, max: 3.4 },
   mo: { look: [0, 1.95, -6.3], dir: [0.05, 0.02, 1], fit: 6.1, min: 5.4, max: 11.5 },
   thiep: { look: [-1.35, 0.95, -0.15], dir: [0.1, 1.05, 0.95], fit: 1.5, min: 2.15, max: 2.6 },
   timeline: { look: [-3.2, 2.15, -4.6], dir: [0.75, 0.1, 1], fit: 4.4, min: 5, max: 8 },
@@ -19,8 +21,8 @@ const SKY = [[16, "#ffc46b", "#ffb765", 5.2], [17, "#ff8f4d", "#ff8b45", 4.6], [
 
 export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void) {
   const chalk = await fontOf("--f-shan");
-  const S = { stop: "trong", hour: 16, talk: 0 as 0 | 1 | 2, hit: 0, open: 0 };
-  const cur = { p: new THREE.Vector3(0.8, 1.9, 0), l: new THREE.Vector3(3, 1.3, -4.9), hour: 16, open: 0 };
+  const S = { stop: "trong", hour: 16, talk: 0 as 0 | 1 | 2, may: "reo" as "reo" | "nghe" | "nghi" };
+  const cur = { p: new THREE.Vector3(0.8, 1.9, 0), l: new THREE.Vector3(3, 1.3, -4.9), hour: 16, open: 0, nhac: 0 };
   let first = true;
   const st = makeStage(host, frame), { scene, camera } = st;
   const M = (c: string, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
@@ -84,12 +86,21 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
   const sheet = (m: THREE.Texture) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.832), new THREE.MeshStandardMaterial({ map: m, roughness: 0.9, side: THREE.FrontSide })); o.rotation.x = -Math.PI / 2; o.castShadow = o.receiveShadow = true; return o; };
   inv.add(sheet(inside)); const flap = new THREE.Group(); flap.position.set(-0.31, 0.006, 0); const cv = sheet(cover); cv.position.x = 0.31; flap.add(cv); const lining = sheet(canvasTex(700, 940, (c) => { c.fillStyle = "#f3dcb0"; c.fillRect(0, 0, 700, 940); c.fillStyle = "#8a2a36"; c.textAlign = "center"; c.font = `700 62px ${chalk}`; ["Tới được thì gặp.", "Không tới được", "thì vẫn là", "người nhà."].forEach((s, i) => c.fillText(s, 350, 370 + i * 88)); })); lining.rotation.set(Math.PI / 2, 0, Math.PI); lining.position.set(0.31, -0.002, 0); flap.add(lining); inv.add(flap);
 
-  // --- trống trường ---
-  const drum = new THREE.Group(); drum.position.set(3.0, 1.35, -4.9); drum.rotation.z = 0.0; drum.rotation.y = -0.33;
-  const prof = [0.5, 0.6, 0.65, 0.66, 0.65, 0.6, 0.5].map((r, i) => new THREE.Vector2(r, -0.6 + i * 0.2)); const barrel = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), mat.red); barrel.rotation.x = Math.PI / 2; barrel.castShadow = true; drum.add(barrel);
-  const skin = new THREE.Mesh(new THREE.CircleGeometry(0.5, 36), new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (c) => { c.fillStyle = "#f3dcae"; c.fillRect(0, 0, 512, 512); c.fillStyle = "#d8b67c"; c.beginPath(); c.arc(256, 256, 120, 0, 7); c.fill(); c.fillStyle = "#8a2a36"; c.font = `800 92px ${chalk}`; c.textAlign = "center"; c.fillText("12A4", 256, 288); }) })); skin.position.z = 0.606; drum.add(skin);
-  for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, n = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), mat.black); n.position.set(Math.cos(a) * 0.525, Math.sin(a) * 0.525, 0.55); drum.add(n); }
-  scene.add(drum); const leg = (x: number, r: number) => { const l = box(0.09, 1.5, 0.09, mat.dark, 3 + x, 0.72, -4.9); l.rotation.z = r; }; leg(-0.52, 0.2); leg(0.52, -0.2); box(1.25, 0.09, 0.5, mat.dark, 3, 0.62, -4.9);
+  // --- bàn giáo viên và chiếc điện thoại đang reo ---
+  const desk = new THREE.Group(); desk.position.set(3.05, 0.16, -5.1); desk.rotation.y = -0.2; scene.add(desk);
+  box(1.7, 0.07, 0.86, mat.wood, 0, 0.84, 0, desk); box(1.56, 0.62, 0.05, mat.wood, 0, 0.5, 0.34, desk); for (const x of [-0.76, 0.76]) box(0.07, 0.82, 0.74, mat.dark, x, 0.41, 0, desk);
+  const so = box(0.4, 0.045, 0.52, mat.wain, -0.56, 0.9, 0.06, desk); so.rotation.y = 0.24; const nhan = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.15), new THREE.MeshStandardMaterial({ map: canvasTex(416, 240, (c) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, 416, 240); c.fillStyle = "#3b1219"; c.textAlign = "center"; c.font = `700 58px ${chalk}`; c.fillText("Sổ đầu bài", 208, 92); c.font = `800 92px ${chalk}`; c.fillText("12A4", 208, 192); }) })); nhan.rotation.x = -Math.PI / 2; nhan.position.set(0, 0.0235, -0.08); so.add(nhan);
+  const dt = new THREE.Group(); dt.position.set(0.14, 0.905, -0.03); dt.scale.setScalar(1.5); desk.add(dt);
+  const than = new THREE.Group(); dt.add(than); const nhua = M("#c4242b", 0.32), nhuaDam = M("#6d1220", 0.4);
+  const mb = new THREE.Shape([[-0.24, 0], [-0.24, 0.05], [-0.03, 0.25], [0.13, 0.25], [0.2, 0]].map(([x, y]) => new THREE.Vector2(x, y))); const vo = new THREE.Mesh(new THREE.ExtrudeGeometry(mb, { depth: 0.4, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 4 }), nhua); vo.rotation.y = Math.PI / 2; vo.position.x = -0.2; vo.castShadow = vo.receiveShadow = true; than.add(vo);
+  for (const x of [-0.12, 0.12]) box(0.045, 0.07, 0.13, nhuaDam, x, 0.295, -0.05, than);
+  const so10 = new THREE.Mesh(new THREE.CircleGeometry(0.135, 48), new THREE.MeshStandardMaterial({ roughness: 0.5, map: canvasTex(512, 512, (c) => { c.fillStyle = "#fff4dc"; c.fillRect(0, 0, 512, 512); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 52px ${chalk}`; for (let i = 0; i < 10; i++) { const a = 0.9 + i * 0.52, x = 256 + Math.sin(a) * 186, y = 256 - Math.cos(a) * 186; c.fillStyle = "#dba077"; c.beginPath(); c.arc(x, y, 43, 0, 7); c.fill(); c.fillStyle = "#4a101d"; c.fillText(String((i + 1) % 10), x, y + 3); } c.fillStyle = "#b8232a"; c.beginPath(); c.arc(256, 256, 104, 0, 7); c.fill(); c.fillStyle = "#fff4dc"; c.font = `800 74px ${chalk}`; c.fillText("12A4", 256, 260); }) }));
+  so10.position.set(0, 0.168, 0.153); so10.rotation.x = -0.81; than.add(so10); const vien = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.012, 10, 48), nhuaDam); vien.position.copy(so10.position); vien.rotation.copy(so10.rotation); than.add(vien);
+  const ong = new THREE.Group(); dt.add(ong); const cam = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.23, 0], [-0.13, 0.055], [0, 0.07], [0.13, 0.055], [0.23, 0]].map(([x, y]) => new THREE.Vector3(x, y, 0))), 28, 0.034, 14), nhua); cam.castShadow = true; ong.add(cam);
+  for (const x of [-0.23, 0.23]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.074, 0.085, 24), nhua); o.position.set(x, -0.025, 0); o.castShadow = true; const n = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 24), nhuaDam); n.position.y = -0.045; o.add(n); ong.add(o); }
+  class Xoan extends THREE.Curve<THREE.Vector3> { constructor() { super(); } getPoint(u: number, o = new THREE.Vector3()) { const a = u * 6.283 * 15, e = Math.min(1, u * 12, (1 - u) * 12) * 0.02; return o.set(Math.cos(a) * e, Math.sin(a) * e, u); } }
+  const day = new THREE.Mesh(new THREE.TubeGeometry(new Xoan(), 240, 0.006, 6), nhuaDam); day.position.set(-0.21, 0.05, -0.06); dt.add(day); const dau = new THREE.Vector3(), day0 = new THREE.Vector3();
+  const em = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0.15 : 1;
 
   // --- hai MC tí hon ---
   const sph = (r: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; p.add(o); return o; };
@@ -132,7 +143,7 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
   const planes: { o: THREE.Mesh; t: number; a: THREE.Vector3; b: THREE.Vector3 }[] = []; const pm = new THREE.MeshStandardMaterial({ color: "#fffaf0", side: THREE.DoubleSide });
 
   const A = new THREE.Color(), B = new THREE.Color(), tp = new THREE.Vector3(), tl = new THREE.Vector3();
-  let fovH = 1;
+  const Z = new THREE.Vector3(0, 0, 1); let fovH = 1;
   st.onSize((w, h) => { const portrait = w < h; camera.fov = portrait ? 62 : 44; fovH = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (w / h)); if (portrait) camera.setViewOffset(w, h, 0, h * 0.13, w, h); else camera.setViewOffset(w, h, -w * 0.0, h * 0.06, w, h); first = true; });
 
   function frame(t: number, dt: number) {
@@ -146,7 +157,11 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
     const night = THREE.MathUtils.smoothstep(h, 17.2, 19) * (1 - THREE.MathUtils.smoothstep(h, 28, 29)); hemi.intensity = 1.5 - night * 1.05; warm.forEach((l) => (l.intensity = night * 7)); bulbM.emissiveIntensity = night * 0.9; treeM.color.set("#8a2f2a").lerp(B.set("#1c0c1a"), night); back.intensity = 7 + night * 5;
     hH.rotation.z = -((h % 12) / 12) * 6.283; hM.rotation.z = -(h % 1) * 6.283;
     cur.open = damp(cur.open, S.stop === "thiep" ? 1 : 0, 2.2, dt); flap.rotation.z = cur.open * 2.95;
-    fan.rotation.y += dt * 3; S.hit = Math.max(0, S.hit - dt * 2.2); const w = 1 + Math.sin(S.hit * 30) * S.hit * 0.07; drum.scale.set(w, w, 1); 
+    fan.rotation.y += dt * 3;
+    // chuông reo từng hồi; nhấc máy thì ống nghe bay lên, dây xoắn giãn theo
+    const reo = S.may === "reo" && dangReng(t) ? em : 0; than.rotation.z = Math.sin(t * 52) * 0.022 * reo; cur.nhac = damp(cur.nhac, S.may === "nghe" ? 1 : 0, 4.5, dt); const nh = cur.nhac;
+    ong.position.set(0.05 * nh + Math.sin(t * 60) * 0.006 * reo, 0.335 + nh * 0.27 + Math.abs(Math.sin(t * 46)) * 0.03 * reo + (S.talk ? Math.abs(Math.sin(t * 9)) * 0.022 * nh * em : 0), -0.05 + nh * 0.1); ong.rotation.set(-0.3 * nh, 0.25 * nh, Math.sin(t * 52) * 0.05 * reo - nh * (0.42 + Math.sin(t * 1.3) * 0.05));
+    dau.set(-0.23, -0.06, 0).applyEuler(ong.rotation).add(ong.position); day.scale.z = Math.max(0.05, day0.copy(dau).sub(day.position).length()); day.quaternion.setFromUnitVectors(Z, day0.normalize());
     for (const n of [1, 2] as const) { const m = mc[n], on = S.talk === n; m.g.position.y = 0.16 + (on ? Math.abs(Math.sin(t * 7)) * 0.13 : 0); m.head.rotation.z = Math.sin(t * (n === 1 ? 1.1 : 2.3)) * (n === 1 ? 0.03 : 0.13); m.head.rotation.y = Math.sin(t * 0.7 + n) * 0.22 + (n === 1 ? 0.15 : -0.15); m.mouth.scale.y = on ? 1 + Math.abs(Math.sin(t * 13)) * 1.1 : 1; }
     for (const p of planes) { if (p.t >= 1) continue; p.t = Math.min(1, p.t + dt * 0.75); const e = p.t; const pr = p.o.position.clone(); p.o.position.lerpVectors(p.a, p.b, e); p.o.position.y += Math.sin(e * Math.PI) * 0.8; p.o.position.x += Math.sin(e * 6.283) * 0.6; if (e < 1) p.o.lookAt(p.o.position.clone().multiplyScalar(2).sub(pr)), p.o.rotateY(Math.PI); }
   }
@@ -154,7 +169,7 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
   st.start();
   return {
-    go(stop: string) { S.stop = stop; }, hour(h: number) { S.hour = h; }, talk(w: 0 | 1 | 2) { S.talk = w; }, hit() { S.hit = 1; }, jump() { first = true; },
+    go(stop: string) { S.stop = stop; }, hour(h: number) { S.hour = h; }, talk(w: 0 | 1 | 2) { S.talk = w; }, phone(m: "reo" | "nghe" | "nghi") { S.may = m; }, jump() { first = true; },
     throwPlane() { const o = new THREE.Mesh(pg, pm); o.castShadow = true; scene.add(o); const n = planes.length; planes.push({ o, t: 0, a: camera.position.clone().add(new THREE.Vector3(0.3, -0.5, -0.8)), b: new THREE.Vector3(((n * 1.37) % 4.4) - 2.2, 1.5 + ((n * 0.61) % 1.5), -6.25) }); if (planes.length > 14) { const x = planes.shift()!; scene.remove(x.o); } },
     tap(x: number, y: number) { if (S.stop !== "album") return; m2.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(m2, camera); const hit = ray.intersectObjects(photos)[0]; if (hit) onPhoto(hit.object.userData.i); },
     dispose: st.dispose,

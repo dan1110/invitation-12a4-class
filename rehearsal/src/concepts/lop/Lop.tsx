@@ -7,30 +7,36 @@ import { PHOTOS, photoUrl } from "@/content/media";
 import { Logo, SecretPetal, Stage, useStage } from "@/shared/Stage";
 import { pick, useCountdown } from "@/shared/hooks";
 import { Rsvp } from "@/shared/Rsvp";
+import { reo, type Chuong } from "@/shared/chuong";
 import { hasGL } from "@/shared/three";
 import { buildRoom, type Room } from "./room";
 import "./lop.css";
 
-function boom() {
-  try {
-    const a = new AudioContext(); [0, 0.42, 0.84].forEach((d) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + d; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.3); g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.6); }); setTimeout(() => a.close(), 2000);
-  } catch { /* máy không hỗ trợ tiếng */ }
-}
-
 function Inner() {
   const host = useRef<HTMLDivElement>(null), room = useRef<Room | null>(null), dlg = useRef<HTMLDialogElement>(null), n = useRef(0);
-  const [state, setState] = useState<"tai" | "xong" | "loi">("tai"), [inn, setInn] = useState(false), [k, setK] = useState(0), [ph, setPh] = useState(0), [f, setF] = useState<string>();
-  const { at, egg, line } = useStage(); const c = useCountdown(); const atR = useRef(at); atR.current = at;
+  const [state, setState] = useState<"tai" | "xong" | "loi">("tai"), [inn, setInn] = useState(false), [alo, setAlo] = useState(false), [k, setK] = useState(0), [ph, setPh] = useState(0), [f, setF] = useState<string>();
+  const { at, egg, say, busy, line } = useStage(); const c = useCountdown(); const atR = useRef(at); atR.current = at;
 
   useEffect(() => {
     if (!hasGL()) { setState("loi"); setInn(true); return; }
     let dead = false;
     buildRoom(host.current!, (i) => { setPh(i); dlg.current?.showModal(); }).then((r) => {
       if (dead) { r.dispose(); return; } room.current = r; setState("xong");
-      if (location.hash && location.hash !== "#mo") { setInn(true); setTimeout(() => { document.querySelector(location.hash)?.scrollIntoView(); setTimeout(() => r.jump(), 150); }, 60); }
+      if (location.hash && location.hash !== "#mo") { setInn(true); r.phone("nghi"); setTimeout(() => { document.querySelector(location.hash)?.scrollIntoView(); setTimeout(() => r.jump(), 150); }, 60); }
     }).catch(() => { setState("loi"); setInn(true); });
     return () => { dead = true; room.current?.dispose(); room.current = null; };
   }, []);
+  // Chuông reo từ lúc thấy điện thoại tới khi nhấc máy
+  const [keu, setKeu] = useState<boolean | null>(null), [im, setIm] = useState(false), chuong = useRef<Chuong | null>(null), vuaMo = useRef(0), cho = state === "xong" && !inn && !alo;
+  useEffect(() => {
+    if (!cho || im || new URLSearchParams(location.search).has("embed")) return;
+    const c = chuong.current = reo(setKeu); if (!c) return; let lan = 0;
+    const cham = () => { if (c.mo() && !lan++) vuaMo.current = performance.now(); };
+    const ev = ["touchend", "click", "keydown"] as const; ev.forEach((e) => addEventListener(e, cham, true));
+    return () => { ev.forEach((e) => removeEventListener(e, cham, true)); c.dung(!im); chuong.current = null; };
+  }, [cho, im]);
+  // lần chạm đầu vào khung cảnh chỉ để bật chuông, lần sau mới là nhấc máy
+  const chamMay = () => { if (performance.now() - vuaMo.current > 700 || !vuaMo.current) nhac(); };
   useEffect(() => { room.current?.talk(line?.who ?? 0); }, [line]);
   useEffect(() => {
     if (!inn) return; let told = false;
@@ -44,14 +50,20 @@ function Inner() {
     };
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
   }, [inn]);
-  const enter = () => { boom(); room.current?.hit(); setTimeout(() => { setInn(true); scrollTo(0, 0); room.current?.go("mo"); }, 950); };
+  const nhac = () => { if (alo || inn || state !== "xong") return; setAlo(true); room.current?.phone("nghe"); room.current?.go("nghe"); at("goi"); };
+  const vao = () => { say([]); setInn(true); scrollTo(0, 0); room.current?.phone("nghi"); room.current?.go("mo"); };
+  // nghe xong câu cuối (hoặc bấm Đóng) thì tự vào lớp
+  useEffect(() => { if (alo && !inn && !busy) vao(); }, [alo, inn, busy]); // eslint-disable-line
   const t = TIMELINE[k];
   return (
     <main className="lop">
-      <div className="lop-gl" ref={host} aria-hidden />
+      <div className="lop-gl" ref={host} onClick={chamMay} aria-hidden />
       {state === "tai" && <p className="lop-tai" role="status">Đang mở cửa lớp…</p>}
       {state === "loi" && <p className="lop-loi">Máy này không chạy được 3D, nên mình xem bản chữ nha.</p>}
-      {!inn && state === "xong" && <div className="lop-vao"><h1>Năm nào cũng gặp. Năm nay khác.</h1><p>Tròn 10 năm rồi. Đánh trống vào lớp đi.</p><button className="nut" onClick={enter}>Đánh trống</button><button className="phu" onClick={() => egg("thoat")}>Trèo tường về</button></div>}
+      {cho && keu !== null && <button className="lop-chuong" onClick={() => { if (im) setIm(false); else if (keu) setIm(true); }}>{im ? "Bật chuông" : keu ? "Tắt chuông" : "Chạm để nghe chuông"}</button>}
+      {!inn && state === "xong" && <div className="lop-vao">{alo
+        ? <button className="phu" onClick={vao}>Biết rồi, cho vô lớp đi</button>
+        : <><h1>Ban tổ chức đang gọi bạn</h1><p>Năm nào cũng gặp, nhưng năm nay tròn 10 năm.</p><button className="nut" onClick={nhac}>Nhấc máy</button><button className="phu" onClick={() => egg("khongnghe")}>Giả bộ không nghe</button></>}</div>}
       {inn && <div className="lop-cuon" onClick={(e) => { if ((e.target as HTMLElement).closest("button,form,.the")) return; room.current?.tap(e.clientX, e.clientY); }}>
         <section id="mo" data-stop="mo"><div className="the nho"><h1><Logo>12A4</Logo> xin mời vào lớp</h1><p>{EVENT.years}, {EVENT.school}. Vuốt lên để đi quanh phòng.</p></div></section>
         <section id="thiep" data-stop="thiep"><div className="the"><h2>Có ai để thiệp trên bàn bạn</h2><Hen /><p>Mặc trắng, đen hoặc be.</p><button className="nut" onClick={() => at("sukien")}>Hỏi hai đứa trên bục giảng</button></div></section>

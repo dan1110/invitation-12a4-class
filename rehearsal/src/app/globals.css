@@ -25,7 +25,7 @@ a{color:inherit}
 .mc-face:not(.on){transform:scale(.86);transform-origin:50% 100%}
 .mc-say{align-self:center;margin:0 6px 12px;display:block;text-align:left;padding:12px 14px;min-height:78px;width:auto}
 .mc-say b{display:block;font-size:13px;opacity:.75;margin-bottom:2px}
-.mc-say span{display:block;font-size:17px;line-height:1.35}
+.mc-say span{display:block;text-wrap:pretty;font-size:17px;line-height:1.35}
 .mc-say i{display:block;font-style:normal;font-size:13px;opacity:.65;margin-top:4px}
 .mc-tools{position:absolute;right:10px;bottom:100%;display:flex;gap:6px;margin-bottom:10px}
 .mc-tools button{min-width:44px;height:40px;padding:0 12px;border-radius:20px;background:#1b1414;color:#fbf3e2;font-size:14px}
@@ -41,7 +41,7 @@ a{color:inherit}
 .mc-so .mc-face svg{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 2px #0005)}
 
 .mc-lop{bottom:auto;top:max(56px,calc(env(safe-area-inset-top) + 50px))}
-.mc-lop .mc-face{display:none}.mc-lop .mc-box{grid-template-columns:1fr}.mc-lop .mc-tools{bottom:auto;top:100%;margin:-4px 0 0;right:16px}
+.mc-lop .mc-face{display:none}.mc-lop .mc-box{grid-template-columns:1fr}.mc-lop .mc-tools{bottom:auto;top:7px;margin:0;right:21px;z-index:2}.mc-lop .mc-tools button{background:#3b4d45;height:44px}.mc-lop .mc-say b{min-height:36px;padding-top:6px;margin:0}
 @media(min-width:900px){.mc-lop{justify-items:end;padding-right:3vw}.mc-lop .mc-box{width:min(460px,100%)}}
 .mc-lop .mc-say{background:#26332d;color:#f4efe0;border:5px solid #8a5a3c;border-radius:4px;font-family:var(--f-shan)}
 

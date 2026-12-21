@@ -28,3 +28,5 @@
 /* ngày giờ có mặt */
 .lop .hen{display:grid;gap:8px;width:100%}.lop .hen-gio{display:flex;align-items:center;gap:14px}.lop .hen-gio span,.lop .hen-cho{display:grid;line-height:1.25}.lop .hen-nut{display:flex;flex-wrap:wrap;gap:4px 18px}.lop .hen-nut>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-weight:700;color:inherit}
 .lop .hen-gio{flex-wrap:wrap;gap:4px 12px}.lop .hen-gio b{flex:none;font:800 54px/1 var(--f-shan);color:#b8232a}.lop .hen-gio strong{font-size:18px;white-space:nowrap}.lop .hen-nhac{font:600 19px/1.25 var(--f-shan)}
+
+.lop-chuong{position:fixed;z-index:4;top:max(8px,env(safe-area-inset-top));right:8px;height:44px;padding:0 16px;border-radius:22px;background:#fff3d6;color:#6d1220;font-weight:700;font-size:15px}

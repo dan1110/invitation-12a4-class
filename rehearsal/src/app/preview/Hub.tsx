@@ -9,7 +9,7 @@ import "./hub.css";
 const MAU = [
   { k: "A", slug: "cuon-bang", ten: "Cuốn băng 12A4", y: "Web là một bộ phim cũ. Xem trailer, xé vé, tua băng từ 16:00 tới 5 giờ sáng, rửa ảnh từ phim âm bản.", hay: "Lên hình mạnh nhất, chữ to, dễ xem", kho: "Không có 3D", may: "Nhẹ" },
   { k: "B", slug: "so-dau-bai", ten: "Sổ đầu bài", y: "Mực tím, giấy ô ly, giấy mời, điểm danh. Lịch tiệc nằm trong sổ đầu bài, ảnh rải trên mặt bàn kéo được.", hay: "Đậm chất học trò Việt Nam, nhiều trò nhất", kho: "Không có 3D", may: "Nhẹ" },
-  { k: "C", slug: "lop-hoc", ten: "Lớp học lúc 4 giờ chiều", y: "Đánh trống rồi bước vào phòng học 3D. Vuốt tới đâu, trời ngoài cửa sổ tối dần tới đó.", hay: "Nhập vai nhất, hai MC đứng ngay bục giảng", kho: "Nặng nhất, máy yếu có thể chậm", may: "Nặng" },
+  { k: "C", slug: "lop-hoc", ten: "Lớp học lúc 4 giờ chiều", y: "Điện thoại trên bàn giáo viên reo, nhấc máy rồi bước vào phòng học 3D. Vuốt tới đâu, trời ngoài cửa sổ tối dần tới đó.", hay: "Nhập vai nhất, hai MC đứng ngay bục giảng", kho: "Nặng nhất, máy yếu có thể chậm", may: "Nặng" },
   { k: "D", slug: "thiep-noi", ten: "Thiệp nổi", y: "BTC gọi điện, bạn nhấc máy rồi mở thiệp. Mỗi lần lật trang, một cảnh giấy tự dựng lên.", hay: "Đúng chất thiệp mời nhất, gọn trong 5 trang", kho: "Ít chỗ cho nội dung dài", may: "Vừa" },
 ];
 const PHAN = [["mo", "Mở đầu"], ["thiep", "Thiệp mời"], ["timeline", "Timeline"], ["album", "Tường ký ức"], ["tro", "Trò chơi"], ["rsvp", "Điểm danh"], ["ket", "Kết thúc"]] as const;

@@ -3,65 +3,72 @@
 export type Mood = "thuong" | "cuoi" | "quau" | "soc" | "batluc";
 export type Line = { who: 1 | 2; text: string; mood?: Mood; audio?: string };
 export type Tone = "nhe" | "nhay" | "chaotic" | "cakhia";
-export type Spot = "mo" | "canhbao" | "sukien" | "timeline" | "hoso" | "demnguoc" | "ket";
+export type Spot = "goi" | "mo" | "canhbao" | "sukien" | "timeline" | "hoso" | "demnguoc" | "ket";
 
 /** Có ảnh chibi thật thì điền image, ví dụ "/mc/mc1.png". Bỏ trống = dùng hình vẽ tạm. */
 export const MCS = { 1: { name: "MC 1", image: "" }, 2: { name: "MC 2", image: "" } };
 
 export const TONES: Record<Tone, string> = { nhe: "Hài nhẹ", nhay: "Hài nhây", chaotic: "Chaotic", cakhia: "Cà khịa" };
-export const SPOTS: Record<Spot, string> = { mo: "Mở đầu", canhbao: "Cảnh báo", sukien: "Giới thiệu sự kiện", timeline: "Timeline", hoso: "Hồ sơ mật", demnguoc: "Đếm ngược", ket: "Kết thúc" };
+export const SPOTS: Record<Spot, string> = { goi: "Cuộc gọi (mẫu C)", mo: "Mở đầu", canhbao: "Cảnh báo", sukien: "Giới thiệu sự kiện", timeline: "Timeline", hoso: "Hồ sơ mật", demnguoc: "Đếm ngược", ket: "Kết thúc" };
 
 const a = (text: string, mood?: Mood): Line => ({ who: 1, text, mood });
 const b = (text: string, mood?: Mood): Line => ({ who: 2, text, mood });
 
 export const SCRIPTS: Record<Spot, Record<Tone, Line[]>> = {
+  goi: {
+    nhe: [a("Alo, ban tổ chức 12A4 đây. Bạn nghe rõ không?"), b("Nghe rõ thì ừ một tiếng. Tụi này không nghe được đâu, nhưng cứ ừ đi.", "cuoi"), a("16:00 Mùng 4 Tết họp lớp, nhớ có mặt nha."), b("Năm nay tròn 10 năm đó. Bận gì thì dời qua Mùng 5."), a("Cửa lớp mở sẵn rồi. Cúp máy rồi vô đi.", "cuoi")],
+    nhay: [a("Alo, cho hỏi có phải người nhà 12A4 không?"), b("Hỏi chi nữa, số này tao bấm mà. Ê, Mùng 4 Tết rảnh không?", "cuoi"), a("Từ từ, phải mời đàng hoàng. 16:00, Mùng 4 Tết, kính mời…", "batluc"), b("Rảnh đúng không? Rồi, tao ghi là rảnh nha.", "cuoi"), a("Người ta đã trả lời câu nào đâu!", "soc"), b("Im lặng là đồng ý. Vô lớp đi, cửa mở sẵn đó!", "cuoi")],
+    chaotic: [b("ALO! NGHE KHÔNG? TAO NÈ!", "soc"), a("Nói nhỏ thôi. Điện thoại chứ có phải loa phường đâu.", "quau"), b("Chúc mừng bạn đã trúng một suất họp lớp!", "cuoi"), a("Nói vậy người ta tưởng lừa đảo, cúp máy bây giờ.", "soc"), b("Không cần đọc mã OTP. Chỉ cần 16:00 Mùng 4 Tết vác mặt tới!", "cuoi"), a("…Ừ thì đúng là vậy. Vô lớp đi.", "batluc")],
+    cakhia: [b("Alo, chịu bắt máy rồi hả?", "cuoi"), a("Lịch sự coi, đang mời người ta mà.", "quau"), b("Dạ kính mời bạn. 16:00 Mùng 4 Tết. Đừng lấy kẹt xe ra làm cớ, Mùng 4 ai mà kẹt."), a("Câu trước lịch sự được đúng ba chữ.", "batluc"), b("Có mặt ở tiệc nha, không phải có mặt trong nhà tắm.", "cuoi"), a("Thôi vô lớp đi, để nó nói nữa là khỏi mời ai.", "batluc")],
+  },
   mo: {
-    nhe: [a("Xin chào, mời cả lớp ổn định chỗ ngồi."), b("Mười năm rồi chưa ổn định được, giờ ổn sao kịp.", "cuoi")],
-    nhay: [a("Xin kính chào quý vị đến với 10 năm thanh xuân 12A4."), b("Quý vị nào? Toàn người quen không à.", "cuoi"), a("Thì cũng phải chào cho đàng hoàng.", "batluc"), b("Rồi. Chào đàng hoàng. Xong. Vô ăn chưa?")],
-    chaotic: [a("Xin kính chào toàn thể…"), b("ALO ALO, MIC CÓ KÊU KHÔNG DẠ?", "soc"), a("Mic đang mở đó.", "quau"), b("Đù. Vậy nãy giờ tao nói gì cả lớp nghe hết hả?", "soc")],
-    cakhia: [a("Chào mừng những gương mặt ưu tú của 12A4."), b("Ưu tú chỗ nào chỉ coi?", "cuoi"), a("Kịch bản ghi vậy thì tao đọc vậy.", "batluc"), b("Mấy con lờ trong này nghe khen là tin liền đó, đừng có đọc bậy.", "cuoi")],
+    nhe: [a("Chào cả nhà 12A4. Năm nay lớp mình tròn 10 năm rồi."), b("Mọi năm gặp là vui. Năm nay vui có lý do chính đáng.", "cuoi")],
+    nhay: [a("Kính thưa quý vị đại biểu, kính thưa…"), b("Đại biểu nào? Toàn đứa quen mặt không à.", "cuoi"), a("Để tao đọc hết coi. Tao tập ba ngày rồi đó.", "quau"), b("Đọc câu cuối thôi: 16:00 Mùng 4 Tết, về họp lớp!", "cuoi")],
+    chaotic: [b("Alo alo, một hai ba bốn!", "soc"), a("Thử tiếng xong chưa? Để tao còn mời.", "quau"), b("Mời gì nữa. 16:00 MÙNG 4 TẾT, VỀ HỌP LỚP NHA!", "cuoi"), a("…Ừ, nội dung cũng chỉ có vậy.", "batluc")],
+    cakhia: [a("Chào những gương mặt 12A4 sau 10 năm vẫn rạng rỡ."), b("Rạng rỡ là nhờ app chỉnh hình.", "cuoi"), a("Ê, bữa đó gặp ngoài đời nha.", "soc"), b("Thì vậy tao mới lo giùm đó.", "cuoi")],
   },
   canhbao: {
-    nhe: [a("Lưu ý: nội dung phía sau có thể gây nhớ trường."), b("Tác dụng phụ là cười một mình ngoài đường nha.", "cuoi")],
-    nhay: [a("Đề nghị đọc kỹ cảnh báo trước khi vào."), b("Hồi đi học đề thi còn không đọc kỹ, mày mong gì?", "cuoi"), a("…Ừ ha.", "batluc")],
-    chaotic: [b("ĐỪNG BẤM!", "soc"), a("Sao không cho người ta bấm?", "quau"), b("Tao nói đừng bấm thì tụi nó mới bấm. Mày học chung mười năm chưa hiểu hả?", "cuoi")],
-    cakhia: [a("Ban tổ chức không chịu trách nhiệm về an toàn cảm xúc."), b("Ban tổ chức có chịu trách nhiệm cái gì đâu.", "cuoi"), a("Ê, tao với mày là ban tổ chức đó.", "soc"), b("Ủa. Rồi xong.", "soc")],
+    nhe: [a("Nhắc nhẹ: xem xong có thể tự nhiên nhớ lớp."), b("Ai đang ngồi họp thì ráng nín cười nha.", "cuoi")],
+    nhay: [a("Mời bạn đọc kỹ cảnh báo trước khi vào."), b("Bấm đồng ý luôn chứ ai mà đọc.", "cuoi"), a("Đâu phải ai cũng như mày.", "quau"), b("Vậy đố bạn dòng đầu ghi gì? Đó, thấy chưa.", "cuoi")],
+    chaotic: [b("ĐỪNG BẤM NÚT ĐÓ!", "soc"), a("Nút đó là nút vào mà?!", "soc"), b("Thì nói vậy cho người ta tò mò. Rồi, bấm đi.", "cuoi")],
+    cakhia: [a("Ban tổ chức không chịu trách nhiệm nếu bạn gặp lại hình cũ của mình."), b("Hình đâu có xấu. Tại hồi đó tụi mình gan quá thôi.", "cuoi"), a("Câu đó mà cũng gọi là an ủi hả?", "batluc")],
   },
   sukien: {
-    nhe: [a("16:00 Mùng 4 Tết, tại Dốc Lết Beach Garden. Trang phục trắng, đen, be."), b("Ba màu thôi, chọn một cái đi, đừng hỏi thêm.", "cuoi")],
-    nhay: [a("Dress code: trắng, đen, be."), b("Mặc be be có được không?", "cuoi"), a("Be là màu. Không phải tiếng con dê.", "quau"), b("Beee.", "cuoi")],
-    chaotic: [a("Địa điểm: Dốc Lết Beach Garden."), b("Dốc rồi còn lết nữa, ai mà lên nổi.", "soc"), a("Tên địa danh người ta!", "quau"), b("Thì tao lết tới. Mùng 4 chân còn say.", "cuoi")],
-    cakhia: [a("Mời các bạn đến chung vui."), b("Không đến cũng vui, đỡ phần ăn.", "cuoi"), a("Ủa alo? Nói gì vậy?", "quau"), b("Giỡn. Không tới được thì nhắn một câu, tụi này đọc to giữa bàn cho nghe.")],
+    nhe: [a("16:00 Mùng 4 Tết, Dốc Lết Beach Garden. Mặc trắng, đen hoặc be nha."), b("Có ba màu thôi, mở tủ ra là có. Khỏi lấy cớ đi mua đồ.", "cuoi")],
+    nhay: [a("Trang phục: trắng, đen, be."), b("Áo trắng dính nước mắm thì tính là trắng hay be?"), a("Tính là đi thay áo.", "quau"), b("Vậy tao mặc đen cho chắc.", "cuoi")],
+    chaotic: [a("Địa điểm: Dốc Lết Beach Garden."), b("Có chữ beach hả? Vậy tao mặc quần bơi!", "cuoi"), a("Trắng, đen, be!", "quau"), b("Thì quần bơi màu be!", "cuoi"), a("Màu đó đứng xa nhìn ghê lắm. Đổi giùm.", "soc")],
+    cakhia: [a("Nhớ mặc trắng, đen hoặc be cho lên hình đẹp."), b("Áo thì lo được, còn cái mặt thì tự lo nha.", "cuoi"), a("Lớp mình ai cũng đẹp hết.", "quau"), b("Nó nói đó nha. Có gì bắt đền nó.", "cuoi")],
   },
   timeline: {
-    nhe: [a("Chương trình bắt đầu lúc 16 giờ."), b("Giờ Việt Nam nha, không phải giờ dây thun.", "cuoi")],
-    nhay: [a("16 giờ có mặt để check-in."), b("16 giờ tao mới đi tắm.", "cuoi"), a("Mày là MC mà?!", "soc"), b("Thì tắm xong tao dẫn.")],
-    chaotic: [a("21 giờ 30 kết thúc chương trình."), b("KẾT THÚC CÁI GÌ? NGỒI XUỐNG!", "quau"), a("Kết thúc ở nhà hàng thôi, còn after party tới 5 giờ sáng.", "batluc"), b("À. Vậy đứng lên. Đi!", "cuoi")],
-    cakhia: [a("Lịch trình được BTC tính từng phút."), b("Tính xong rồi trễ từng tiếng.", "cuoi"), a("Bớt lại giùm.", "quau")],
+    nhe: [a("16:00 có mặt, 17:00 khai mạc. Tới sớm thì còn chụp hình."), b("Tới trễ thì đứng cuối hàng, lên hình có mỗi cái trán.", "cuoi")],
+    nhay: [a("16:00 là phải có mặt tại chỗ nha."), b("Tại chỗ nào? Chỗ tao đang nằm hả?", "cuoi"), a("DỐC LẾT!", "quau"), b("Rồi rồi. Đặt báo thức liền. Năm cái.", "soc")],
+    chaotic: [a("21:30 kết thúc ở nhà hàng."), b("KẾT THÚC GÌ? TAO MỚI KHỞI ĐỘNG GIỌNG!", "soc"), a("Thì còn after party tới 5 giờ sáng.", "batluc"), b("À. Vậy để dành giọng.", "cuoi")],
+    cakhia: [a("16:00 nha cả lớp. Nhắc trước cho khỏi quên."), b("Ai nhắn “tới liền” thì phải đang ở ngoài đường, đừng nhắn từ trong mền.", "cuoi"), a("Lần này tao gọi video kiểm tra.", "quau")],
   },
   hoso: {
-    nhe: [a("Khu vực này chỉ có hồ sơ đã được duyệt."), b("Cái chưa duyệt mới hay đó, mà tao không dám nói.", "cuoi")],
-    nhay: [a("Hồ sơ mật. Không phận sự miễn vào."), b("Phận sự là gì? Tao có không?", "cuoi"), a("Không.", "quau"), b("Vô luôn rồi nè.", "cuoi")],
-    chaotic: [b("Tao mở khóa rồi nha!", "cuoi"), a("Ai cho phép?!", "soc"), b("Mật khẩu là 12A4 chứ gì. Có mật miếng nào đâu.", "cuoi")],
-    cakhia: [a("Tư liệu trong này đều có thật."), b("Cho nên mới sợ đó má.", "soc"), a("Yên tâm, ai không thích thì báo BTC gỡ liền.")],
+    nhe: [a("Trong này chỉ có hình đã được duyệt."), b("Hình chưa duyệt tao cất kỹ rồi, cứ yên tâm ăn Tết.", "cuoi")],
+    nhay: [a("Hồ sơ mật. Không phận sự miễn vào."), b("Tao có phận sự nè: coi hình dìm.", "cuoi"), a("Cái đó không phải phận sự.", "quau"), b("Vậy tao coi với tư cách cá nhân.", "cuoi")],
+    chaotic: [b("Tao mở khoá được rồi nha!", "cuoi"), a("Sao mày biết mật khẩu?!", "soc"), b("12A4."), a("…Đứa nào đặt mật khẩu dễ vậy trời.", "quau"), b("Mày đặt đó.", "cuoi")],
+    cakhia: [a("Hình trong này là hình thật hết."), b("Không ghép, nên mới đau.", "cuoi"), a("Ai thấy hình mình không ổn thì nhắn BTC gỡ liền nha.")],
   },
   demnguoc: {
-    nhe: [a("Thời gian không còn nhiều."), b("Ủi đồ đi là vừa.", "cuoi")],
-    nhay: [b("Tới giờ chưa?"), a("Chưa."), b("Giờ tới chưa?", "cuoi"), a("CHƯA!", "quau")],
-    chaotic: [b("Trời ơi số nó chạy kìa!", "soc"), a("Đồng hồ đếm ngược thì nó phải chạy.", "batluc"), b("Chạy vậy sao tao đuổi kịp?!", "soc")],
-    cakhia: [a("Còn nhiều ngày để chuẩn bị."), b("Mười năm còn chưa chuẩn bị xong, thêm mấy ngày nhằm nhò gì.", "cuoi")],
+    nhe: [a("Đồng hồ đang đếm tới 16:00 Mùng 4 Tết."), b("Nó đếm việc nó, mình lo kiếm đồ việc mình.", "cuoi")],
+    nhay: [b("Còn lâu không?"), a("Nhìn đồng hồ kìa."), b("Thấy rồi, tao hỏi cho có chuyện nói thôi.", "cuoi"), a("Vậy đi ủi đồ đi, có chuyện làm luôn.", "batluc")],
+    chaotic: [b("Ê, số nó tụt kìa! Đứa nào làm gì vậy?!", "soc"), a("Đếm ngược thì nó phải tụt.", "batluc"), b("Rồi tụt về 0 thì sao?", "soc"), a("Thì lúc đó mày phải có mặt rồi.", "quau")],
+    cakhia: [a("Vẫn còn thời gian chuẩn bị nha."), b("Nói vậy xong là sát giờ mới đi kiếm áo cho coi.", "cuoi"), a("Vậy đứng dậy kiếm liền đi.", "quau")],
   },
   ket: {
-    nhe: [a("Cảm ơn vì đã xem tới đây."), b("Thiệt đó. Cảm ơn nha.")],
-    nhay: [a("Chương trình đến đây là hết."), b("Khoan, tao chưa nói câu nào cảm động."), a("Vậy nói đi."), b("…Nhớ tụi bây. Xong. Tắt mic đi quê quá.", "cuoi")],
-    chaotic: [b("Khoan tắt! Còn đứa nào chưa xem hết không?", "soc"), a("Để cửa đó, ai tới lúc nào cũng được."), b("Ừ. Ghế cũng để đó luôn.")],
-    cakhia: [b("Mười năm mà tụi mình không lớn được miếng nào.", "cuoi"), a("Có chứ. Lớn bụng."), b("Ê! Câu đó của tao mà!", "soc"), a("Mười năm rồi, cho tao một câu đi.", "cuoi")],
+    nhe: [a("Hết rồi đó. Cảm ơn bạn đã xem tới đây."), b("Chuyện còn lại để dành, Mùng 4 gặp rồi nói.", "cuoi")],
+    nhay: [a("Lời mời tới đây là hết."), b("Khoan, để tao nói một câu tình cảm."), a("Nói đi, cả lớp đang nghe nè."), b("…Thôi, để Mùng 4. Giờ nói ra quê lắm.", "cuoi")],
+    chaotic: [b("KHOAN, ĐỪNG TẮT! QUÊN DẶN!", "soc"), a("Dặn gì nữa?"), b("16:00! MÙNG 4! DỐC LẾT!", "quau"), a("Dặn mấy lần rồi đó.", "batluc"), b("Vậy mà lát nữa cũng có đứa hỏi lại cho coi.", "cuoi")],
+    cakhia: [a("10 năm rồi, lớp mình ai cũng trưởng thành."), b("Trưởng thành được lúc chào hỏi thôi. Ngồi xuống năm phút là y như cũ.", "cuoi"), a("Ừ. Y như cũ mới vui.", "cuoi")],
   },
 };
 
 export const EGGS: Record<string, { hint: string; lines: Line[] }> = {
   logo: { hint: "Bấm chữ 12A4 năm lần", lines: [b("Rảnh dữ vậy má?", "cuoi"), a("Kệ người ta đi.", "batluc")] },
   thoat: { hint: "Tìm cách đi về", lines: [b("Ủa mới vô đã đòi về?", "soc"), a("Cửa khóa rồi. Ngồi xuống đi.", "cuoi")] },
+  khongnghe: { hint: "Giả bộ không nghe điện thoại", lines: [b("Thấy rồi nha. Đang cầm điện thoại mà giả bộ!", "cuoi"), a("Nó reo hoài đó, nhấc máy đi cho đỡ ồn.", "batluc")] },
   ngu: { hint: "Không làm gì hết", lines: [b("Ngủ quên trên website rồi hả?", "cuoi"), a("Nói nhỏ thôi, để người ta ngủ.")] },
   nham: { hint: "Bấm nhầm thứ không nên bấm", lines: [b("Sai rồi, làm lại đi cha nội!", "quau"), a("Có đúng sai gì đâu, nó bịa đó.", "batluc")] },
   bimat: { hint: "Có một cánh phượng nằm lạc chỗ", lines: [a("Ủa, sao có cánh phượng rớt ở đây?", "soc"), b("Tao ép vô tập từ lớp 12, giờ mới rớt ra."), a("…Tự nhiên hết muốn la mày.")] },

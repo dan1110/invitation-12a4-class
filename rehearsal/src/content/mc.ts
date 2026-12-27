@@ -3,13 +3,13 @@
 export type Mood = "thuong" | "cuoi" | "quau" | "soc" | "batluc";
 export type Line = { who: 1 | 2; text: string; mood?: Mood; audio?: string };
 export type Tone = "nhe" | "nhay" | "chaotic" | "cakhia";
-export type Spot = "goi" | "mo" | "canhbao" | "sukien" | "timeline" | "hoso" | "demnguoc" | "ket";
+export type Spot = "goi" | "giai" | "camon" | "mo" | "canhbao" | "sukien" | "timeline" | "hoso" | "demnguoc" | "ket";
 
 /** Có ảnh chibi thật thì điền image, ví dụ "/mc/mc1.png". Bỏ trống = dùng hình vẽ tạm. */
 export const MCS = { 1: { name: "MC 1", image: "" }, 2: { name: "MC 2", image: "" } };
 
 export const TONES: Record<Tone, string> = { nhe: "Hài nhẹ", nhay: "Hài nhây", chaotic: "Chaotic", cakhia: "Cà khịa" };
-export const SPOTS: Record<Spot, string> = { goi: "Cuộc gọi (mẫu C)", mo: "Mở đầu", canhbao: "Cảnh báo", sukien: "Giới thiệu sự kiện", timeline: "Timeline", hoso: "Hồ sơ mật", demnguoc: "Đếm ngược", ket: "Kết thúc" };
+export const SPOTS: Record<Spot, string> = { goi: "Cuộc gọi (mẫu C)", giai: "Trao giải", camon: "Cảm ơn", mo: "Mở đầu", canhbao: "Cảnh báo", sukien: "Giới thiệu sự kiện", timeline: "Timeline", hoso: "Hồ sơ mật", demnguoc: "Đếm ngược", ket: "Kết thúc" };
 
 const a = (text: string, mood?: Mood): Line => ({ who: 1, text, mood });
 const b = (text: string, mood?: Mood): Line => ({ who: 2, text, mood });
@@ -20,6 +20,18 @@ export const SCRIPTS: Record<Spot, Record<Tone, Line[]>> = {
     nhay: [a("Alo, cho hỏi có phải người nhà 12A4 không?"), b("Hỏi chi nữa, số này tao bấm mà. Ê, Mùng 4 Tết rảnh không?", "cuoi"), a("Từ từ, phải mời đàng hoàng. 16:00, Mùng 4 Tết, kính mời…", "batluc"), b("Rảnh đúng không? Rồi, tao ghi là rảnh nha.", "cuoi"), a("Người ta đã trả lời câu nào đâu!", "soc"), b("Im lặng là đồng ý. Vô lớp đi, cửa mở sẵn đó!", "cuoi")],
     chaotic: [b("ALO! NGHE KHÔNG? TAO NÈ!", "soc"), a("Nói nhỏ thôi. Điện thoại chứ có phải loa phường đâu.", "quau"), b("Chúc mừng bạn đã trúng một suất họp lớp!", "cuoi"), a("Nói vậy người ta tưởng lừa đảo, cúp máy bây giờ.", "soc"), b("Không cần đọc mã OTP. Chỉ cần 16:00 Mùng 4 Tết vác mặt tới!", "cuoi"), a("…Ừ thì đúng là vậy. Vô lớp đi.", "batluc")],
     cakhia: [b("Alo, chịu bắt máy rồi hả?", "cuoi"), a("Lịch sự coi, đang mời người ta mà.", "quau"), b("Dạ kính mời bạn. 16:00 Mùng 4 Tết. Đừng lấy kẹt xe ra làm cớ, Mùng 4 ai mà kẹt."), a("Câu trước lịch sự được đúng ba chữ.", "batluc"), b("Có mặt ở tiệc nha, không phải có mặt trong nhà tắm.", "cuoi"), a("Thôi vô lớp đi, để nó nói nữa là khỏi mời ai.", "batluc")],
+  },
+  giai: {
+    nhe: [a("Năm nay có ba giải, có quà đàng hoàng."), b("Tới sớm, mặc đẹp, đi chúc nhiều. Làm được cái nào thì làm.", "cuoi")],
+    nhay: [a("Giải thứ nhất: người check-in sớm nhất."), b("Vậy tao ngủ lại nhà hàng từ hôm trước.", "cuoi"), a("Tính từ giờ check-in thôi nha.", "quau"), b("…Rút lại ý kiến.", "batluc")],
+    chaotic: [b("QUÀ! CÓ QUÀ HẢ?", "soc"), a("Có, nhưng phải thắng giải.", "quau"), b("Vậy tao bầu cho tao.", "cuoi"), a("Mỗi người một phiếu, tự bầu cho mình là phí phiếu.", "batluc")],
+    cakhia: [a("Layout Legend là giải cho outfit ấn tượng nhất."), b("Ấn tượng tốt hay ấn tượng xấu?", "cuoi"), a("Tốt!", "quau"), b("Vậy là loại bớt nửa lớp rồi.", "cuoi")],
+  },
+  camon: {
+    nhe: [a("Cảm ơn mọi người năm nào cũng về."), b("Có mặt là quý rồi. Quà thì để BTC lo.", "cuoi")],
+    nhay: [a("Tới phần cảm ơn, tao nói nghiêm túc nha."), b("Mày mà nghiêm túc được hả?", "cuoi"), a("Cảm ơn mọi người. Năm nào cũng về, nên lớp mới còn là lớp."), b("…Ê, câu này được.", "soc")],
+    chaotic: [b("CẢM ƠN! CẢM ƠN! CẢM ƠN!", "soc"), a("Cảm ơn ai vậy?", "batluc"), b("Ai có mặt thì cảm ơn đã tới, ai vắng thì cảm ơn đã nhắn!", "cuoi")],
+    cakhia: [a("Cảm ơn các bạn đã có mặt."), b("Nhất là mấy bạn hứa ghé chút xíu rồi ngồi tới sáng.", "cuoi"), a("Vậy mới gọi là có mặt thiệt.", "cuoi")],
   },
   mo: {
     nhe: [a("Chào cả nhà 12A4. Năm nay lớp mình tròn 10 năm rồi."), b("Mọi năm gặp là vui. Năm nay vui có lý do chính đáng.", "cuoi")],
@@ -94,10 +106,33 @@ export const FORTUNES = [
   "Vũ trụ khuyên bạn sạc pin điện thoại trước khi đi.",
 ];
 
+/** Bắt MC 2 trốn học: bắt đủ 3 lần */
+export const BAT_MC: Line[] = [b("Rồi rồi, bị bắt rồi. Đừng méc thầy nha.", "soc"), a("Về chỗ đứng đi, còn dẫn chương trình.", "quau")];
+
+/** Bốc lì xì: lộc vui, không phải tiền */
+export const LIXI = [
+  "Lộc ăn: Mùng 4 ăn bao nhiêu cũng tính là ăn Tết.",
+  "Lộc chụp hình: tấm nào bạn cũng mở mắt.",
+  "Lộc kể chuyện: kể lần thứ năm vẫn có người cười.",
+  "Lộc dress code: mặc be mà không ai hỏi mặc đồ ngủ hả.",
+  "Lộc đúng giờ: 16:00 có mặt, cả lớp nhìn bằng ánh mắt khác.",
+  "Lộc giọng: cầm mic hát mà không ai giành.",
+  "Lộc tiền: chưa thấy đâu, nhưng bao này đỏ lắm rồi.",
+  "Lộc ngủ: After Party tới 5 giờ, Mùng 5 ngủ bù không ai la.",
+  "Lộc trẻ: ai gặp cũng nói “nhìn y chang năm ngoái”.",
+  "Lộc khen: tối đó có người khen áo đẹp. Áo thôi nha.",
+];
+
 /** Chỉ hỏi về thông tin buổi tiệc đã xác nhận. Câu hỏi về kỷ niệm lớp chờ BTC cung cấp. */
 export const QUIZ = [
   { q: "Tiệc diễn ra ở đâu?", options: ["Sân trường", "Dốc Lết Beach Garden", "Nhà MC 2"], answer: 1 },
   { q: "Màu nào KHÔNG có trong dress code?", options: ["Be", "Trắng", "Xanh lá mạ"], answer: 2 },
   { q: "Mấy giờ check-in?", options: ["16:00", "Lúc nào rảnh", "21:30"], answer: 0 },
   { q: "Không tới được thì sao?", options: ["Bị gạch tên", "Vẫn là người nhà"], answer: 1 },
+];
+
+/** Kiểm tra miệng (mẫu C): cũng chỉ hỏi thông tin đã xác nhận */
+export const KIEM_TRA = [...QUIZ,
+  { q: "Mùng 4 Tết năm 2027 là thứ mấy?", options: ["Thứ Ba", "Chủ Nhật", "Thứ Sáu"], answer: 0 },
+  { q: "After Party kéo tới mấy giờ?", options: ["22:00", "05:00 sáng", "Tới khi MC 2 ngủ gật"], answer: 1 },
 ];

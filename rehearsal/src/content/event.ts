@@ -44,3 +44,22 @@ export function countdownLine(d: number) {
   if (d <= 30) return `Còn ${d} ngày nữa là gặp lại đám bất ổn.`;
   return `Còn ${d} ngày để tập làm người trưởng thành.`;
 }
+
+/** PHẦN ĐẶC BIỆT: ba giải theo kế hoạch của BTC. Giải 2 và 3 do khách dự tiệc bình chọn. */
+export const GIAI = [
+  { ten: "The Early Bird", viet: "Chim dậy sớm", ai: "Người check-in sớm nhất.", chon: "Không cần bình chọn, đồng hồ chấm.", vui: "Ngủ lại nhà hàng từ hôm trước không được cộng điểm." },
+  { ten: "The Layout Legend", viet: "Huyền thoại outfit", ai: "Bộ đồ ấn tượng nhất, vẫn trong ba màu trắng, đen, be.", chon: "Khách dự tiệc bình chọn.", vui: "Ấn tượng theo hướng tốt nha." },
+  { ten: "The Social Butterfly", viet: "Bướm xã giao", ai: "Người đi giao lưu, nâng ly với nhiều bạn nhất.", chon: "Khách dự tiệc bình chọn.", vui: "Ngồi yên một chỗ cả buổi thì hơi khó." },
+];
+export const GIAI_NOTE = "Ba giải đều có quà. Đêm tiệc mở bình chọn ngay trên trang này, mỗi người một phiếu.";
+
+/** LỜI CẢM ƠN những người có mặt. Không nhắc tên riêng ai. */
+export const CAM_ON = {
+  title: "Cảm ơn nha",
+  lines: [
+    "Cảm ơn những ai năm nào cũng về, Tết bận cỡ nào cũng ráng có mặt.",
+    "Cảm ơn những ai năm nay về, cho tròn 10 năm.",
+    "Cảm ơn cả những ai ở xa, không về được mà vẫn nhắn một câu hỏi thăm.",
+    "Lớp mình còn là lớp, là nhờ mọi người cứ chịu có mặt.",
+  ],
+};

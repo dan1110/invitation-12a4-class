@@ -15,13 +15,21 @@ const STOPS: Record<string, { look: V; dir: V; fit: number; min: number; max: nu
   album: { look: [0, 2.0, 6.3], dir: [0, 0, -1], fit: 5.7, min: 5.6, max: 9 },
   tro: { look: [0, 1.9, -6], dir: [-0.18, 0.12, 1], fit: 6.1, min: 7, max: 11.4 },
   rsvp: { look: [1.4, 0.8, 0.2], dir: [-0.35, 0.55, 1], fit: 2.2, min: 2.5, max: 3.6 },
+  giai: { look: [3.9, -0.05, -3.8], dir: [-0.45, 0.7, 1], fit: 3.3, min: 4.2, max: 5.4 },
+  lixi: { look: [-0.2, 1.15, -4.75], dir: [0, 0.15, 1], fit: 3.6, min: 3.3, max: 5 },
+  kiemtra: { look: [0, 2.25, -6.3], dir: [0, 0.03, 1], fit: 5.9, min: 6.4, max: 9 },
+  batmc: { look: [0, 1.0, -2.6], dir: [0, 0.6, 1], fit: 4.8, min: 7, max: 9.5 },
+  camon: { look: [0, 1.5, 2.2], dir: [0, 0.55, -1], fit: 4.6, min: 4.6, max: 7 },
   ket: { look: [0, 1.6, -5], dir: [0.12, 0.2, 1], fit: 6.4, min: 9.5, max: 11 },
 };
 const SKY = [[16, "#ffc46b", "#ffb765", 5.2], [17, "#ff8f4d", "#ff8b45", 4.6], [18, "#c2473f", "#e0563d", 2.2], [19.5, "#3a1b3e", "#6b4a8a", 0.7], [22, "#140c22", "#5a5f9a", 0.6], [27, "#140c22", "#5a5f9a", 0.6], [29, "#e79a78", "#ffb08a", 1.8]] as const;
 
-export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void) {
+/** Chỗ MC 2 trốn: x, y, z, xoay */
+const TRON: [number, number, number, number][] = [[-0.9, 0.16, -5.95, 0.2], [2.3, 0.16, -5.85, -0.2], [0, 0, -3.5, 0], [-1.9, 0.85, -2.6, 0.3], [1.9, 0.85, -2.6, -0.3], [-2.5, 0, -4.2, 0.4], [2.3, 0, -4.1, -0.4], [0, 2.45, -1.5, 0]];
+
+export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void, onGift: (i: number) => void = () => {}, onCatch: () => void = () => {}) {
   const chalk = await fontOf("--f-shan");
-  const S = { stop: "trong", hour: 16, talk: 0 as 0 | 1 | 2, may: "reo" as "reo" | "nghe" | "nghi" };
+  const S = { stop: "trong", hour: 16, talk: 0 as 0 | 1 | 2, may: "reo" as "reo" | "nghe" | "nghi", tron: -1, tronT: 0, hien: 1 };
   const cur = { p: new THREE.Vector3(0.8, 1.9, 0), l: new THREE.Vector3(3, 1.3, -4.9), hour: 16, open: 0, nhac: 0 };
   let first = true;
   const st = makeStage(host, frame), { scene, camera } = st;
@@ -119,6 +127,18 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
   };
   const mc = { 1: mk(1, -1.55), 2: mk(2, 1.15) };
 
+  // --- ba hộp quà cạnh bục giảng ---
+  const qua: { g: THREE.Group; lid: THREE.Group; tag: THREE.Sprite; s: number; on: number; t: number }[] = [], hop: THREE.Object3D[] = [];
+  ([[3.25, -3.85, 0.62, "#b8232a", "#f3d7ad", 0.3], [3.98, -3.55, 0.48, "#fbf0da", "#b8232a", -0.25], [4.55, -3.95, 0.38, "#7c4426", "#ffd98a", 0.5]] as const).forEach(([x, z, s, c, rc, ry], i) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const m = M(c, 0.6), rb = M(rc, 0.45), h = s * 0.8;
+    box(s, h, s, m, 0, h / 2, 0, g); box(s * 1.01, h, s * 0.16, rb, 0, h / 2, 0, g); box(s * 0.16, h, s * 1.01, rb, 0, h / 2, 0, g);
+    const lid = new THREE.Group(); lid.position.set(0, h, -s / 2); g.add(lid); box(s * 1.08, s * 0.16, s * 1.08, m, 0, s * 0.08, s / 2, lid); box(s * 1.09, s * 0.165, s * 0.17, rb, 0, s * 0.08, s / 2, lid); box(s * 0.17, s * 0.165, s * 1.09, rb, 0, s * 0.08, s / 2, lid);
+    for (const k of [-1, 1]) { const n = new THREE.Mesh(new THREE.TorusGeometry(s * 0.14, s * 0.05, 8, 20), rb); n.position.set(k * s * 0.13, s * 0.24, s / 2); n.rotation.y = k * 0.7; n.scale.set(1, 0.7, 1); lid.add(n); }
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthTest: false, map: canvasTex(512, 200, (c) => { c.fillStyle = "#fff8e8"; c.beginPath(); c.roundRect(6, 6, 500, 188, 30); c.fill(); c.strokeStyle = "#b8232a"; c.lineWidth = 8; c.stroke(); c.fillStyle = "#b8232a"; c.textAlign = "center"; c.font = `800 58px ${chalk}`; c.fillText(["The Early Bird", "Layout Legend", "Social Butterfly"][i], 256, 122); }) }));
+    tag.scale.set(0.9, 0.35, 1); tag.position.set(x, h + 0.3, z); tag.renderOrder = 5; scene.add(tag);
+    g.traverse((o) => { o.userData.q = i; }); hop.push(g); qua.push({ g, lid, tag, s, on: 0, t: 0 });
+  });
+
   // --- tường ảnh cuối lớp ---
   const photos: THREE.Mesh[] = [];
   PHOTOS.forEach((p, i) => { const g = new THREE.Group(), c = i % 4, r = Math.floor(i / 4); g.position.set(1.95 - c * 1.3, 2.65 - r * 1.22, 6.43); g.rotation.set(0, Math.PI, Math.sin(i * 7) * 0.07); scene.add(g);
@@ -162,16 +182,28 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void)
     const reo = S.may === "reo" && dangReng(t) ? em : 0; than.rotation.z = Math.sin(t * 52) * 0.022 * reo; cur.nhac = damp(cur.nhac, S.may === "nghe" ? 1 : 0, 4.5, dt); const nh = cur.nhac;
     ong.position.set(0.05 * nh + Math.sin(t * 60) * 0.006 * reo, 0.335 + nh * 0.27 + Math.abs(Math.sin(t * 46)) * 0.03 * reo + (S.talk ? Math.abs(Math.sin(t * 9)) * 0.022 * nh * em : 0), -0.05 + nh * 0.1); ong.rotation.set(-0.3 * nh, 0.25 * nh, Math.sin(t * 52) * 0.05 * reo - nh * (0.42 + Math.sin(t * 1.3) * 0.05));
     dau.set(-0.23, -0.06, 0).applyEuler(ong.rotation).add(ong.position); day.scale.z = Math.max(0.05, day0.copy(dau).sub(day.position).length()); day.quaternion.setFromUnitVectors(Z, day0.normalize());
-    for (const n of [1, 2] as const) { const m = mc[n], on = S.talk === n; m.g.position.y = 0.16 + (on ? Math.abs(Math.sin(t * 7)) * 0.13 : 0); m.head.rotation.z = Math.sin(t * (n === 1 ? 1.1 : 2.3)) * (n === 1 ? 0.03 : 0.13); m.head.rotation.y = Math.sin(t * 0.7 + n) * 0.22 + (n === 1 ? 0.15 : -0.15); m.mouth.scale.y = on ? 1 + Math.abs(Math.sin(t * 13)) * 1.1 : 1; }
+    for (const [i, q] of qua.entries()) { q.t = damp(q.t, q.on, 6, dt); const h = q.s * 0.8; q.lid.rotation.x = -q.t * 2.1; q.lid.position.y = h + Math.sin(q.t * Math.PI) * 0.08; q.g.rotation.z = S.stop === "giai" && !q.on ? Math.sin(t * 5 + i * 2) * 0.025 * em : 0; q.tag.material.opacity = q.t; q.tag.position.y = h + 0.25 + q.t * 0.45; }
+    // MC 2 trốn học: hiện ở một chỗ, chừng 1,6 giây lại chạy chỗ khác
+    if (S.tron >= 0) { S.tronT += dt; if (S.tronT > 1.6) doiCho(); } S.hien = Math.min(1, S.hien + dt * 5);
+    { const g = mc[2].g, c = S.tron >= 0 ? TRON[S.tron] : null; if (c) { g.position.set(c[0], c[1], c[2]); g.rotation.y = c[3]; g.scale.setScalar(0.3 + 0.7 * S.hien); } else { g.position.set(1.15, 0.16, -4.75); g.rotation.y = 0; g.scale.setScalar(1); } }
+    for (const n of [1, 2] as const) { const m = mc[n], on = S.talk === n, y0 = n === 2 && S.tron >= 0 ? TRON[S.tron][1] : 0.16; m.g.position.y = y0 + (on ? Math.abs(Math.sin(t * 7)) * 0.13 : 0); m.head.rotation.z = Math.sin(t * (n === 1 ? 1.1 : 2.3)) * (n === 1 ? 0.03 : 0.13); m.head.rotation.y = Math.sin(t * 0.7 + n) * 0.22 + (n === 1 ? 0.15 : -0.15); m.mouth.scale.y = on ? 1 + Math.abs(Math.sin(t * 13)) * 1.1 : 1; }
     for (const p of planes) { if (p.t >= 1) continue; p.t = Math.min(1, p.t + dt * 0.75); const e = p.t; const pr = p.o.position.clone(); p.o.position.lerpVectors(p.a, p.b, e); p.o.position.y += Math.sin(e * Math.PI) * 0.8; p.o.position.x += Math.sin(e * 6.283) * 0.6; if (e < 1) p.o.lookAt(p.o.position.clone().multiplyScalar(2).sub(pr)), p.o.rotateY(Math.PI); }
   }
 
+  function doiCho() { let k = S.tron; while (k === S.tron) k = Math.floor(Math.random() * TRON.length); S.tron = k; S.tronT = 0; S.hien = 0; }
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
   st.start();
   return {
-    go(stop: string) { S.stop = stop; }, hour(h: number) { S.hour = h; }, talk(w: 0 | 1 | 2) { S.talk = w; }, phone(m: "reo" | "nghe" | "nghi") { S.may = m; }, jump() { first = true; },
+    go(stop: string) { S.stop = stop; if (stop !== "batmc") S.tron = -1; }, hour(h: number) { S.hour = h; }, talk(w: 0 | 1 | 2) { S.talk = w; }, phone(m: "reo" | "nghe" | "nghi") { S.may = m; }, jump() { first = true; },
     throwPlane() { const o = new THREE.Mesh(pg, pm); o.castShadow = true; scene.add(o); const n = planes.length; planes.push({ o, t: 0, a: camera.position.clone().add(new THREE.Vector3(0.3, -0.5, -0.8)), b: new THREE.Vector3(((n * 1.37) % 4.4) - 2.2, 1.5 + ((n * 0.61) % 1.5), -6.25) }); if (planes.length > 14) { const x = planes.shift()!; scene.remove(x.o); } },
-    tap(x: number, y: number) { if (S.stop !== "album") return; m2.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(m2, camera); const hit = ray.intersectObjects(photos)[0]; if (hit) onPhoto(hit.object.userData.i); },
+    tap(x: number, y: number) {
+      m2.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(m2, camera);
+      if (S.stop === "album") { const hit = ray.intersectObjects(photos)[0]; if (hit) onPhoto(hit.object.userData.i); }
+      if (S.stop === "giai") { const hit = ray.intersectObjects(hop, true)[0]; if (hit) onGift(hit.object.userData.q); }
+      if (S.stop === "batmc" && S.tron >= 0 && ray.intersectObject(mc[2].g, true).length) { doiCho(); onCatch(); }
+    },
+    gift(i: number) { qua.forEach((q, k) => (q.on = k === i ? 1 : 0)); },
+    hide(on: boolean) { if (on) doiCho(); else S.tron = -1; },
     dispose: st.dispose,
   };
 }

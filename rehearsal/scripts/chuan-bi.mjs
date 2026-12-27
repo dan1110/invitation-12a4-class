@@ -3,7 +3,7 @@ import sharp from "sharp"; import fs from "fs"; import { execFile } from "child_
 const run = promisify(execFile), D = "tu-lieu-rieng", T = `${D}/nho`, C = `${D}/chi-muc.json`;
 fs.mkdirSync(T, { recursive: true });
 const cu = fs.existsSync(C) ? JSON.parse(fs.readFileSync(C)) : {}, ra = {};
-const all = ["group-anh", "group-video", "chat"].flatMap((s) => { const f = `${D}/manifest-${s}.json`; return fs.existsSync(f) ? Object.values(JSON.parse(fs.readFileSync(f))).filter((x) => x.taive === "xong") : []; });
+const all = ["group-anh", "group-video", "chat", "rar"].flatMap((s) => { const f = `${D}/manifest-${s}.json`; return fs.existsSync(f) ? Object.values(JSON.parse(fs.readFileSync(f))).filter((x) => x.taive === "xong") : []; });
 const hash = async (b) => { const g = await sharp(b).greyscale().resize(9, 8, { fit: "fill" }).raw().toBuffer(); let h = ""; for (let y = 0; y < 8; y++) { let v = 0; for (let x = 0; x < 8; x++) v = v * 2 + (g[y * 9 + x] > g[y * 9 + x + 1] ? 1 : 0); h += v.toString(16).padStart(2, "0"); } return h; };
 async function lam(x) {
   const key = `${x.nguon}-${x.id}`, nho = `nho/${key}.jpg`;

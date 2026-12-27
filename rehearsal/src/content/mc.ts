@@ -54,7 +54,7 @@ export const SCRIPTS: Record<Spot, Record<Tone, Line[]>> = {
   timeline: {
     nhe: [a("16:00 có mặt, 17:00 khai mạc. Tới sớm thì còn chụp hình."), b("Tới trễ thì đứng cuối hàng, lên hình có mỗi cái trán.", "cuoi")],
     nhay: [a("16:00 là phải có mặt tại chỗ nha."), b("Tại chỗ nào? Chỗ tao đang nằm hả?", "cuoi"), a("DỐC LẾT!", "quau"), b("Rồi rồi. Đặt báo thức liền. Năm cái.", "soc")],
-    chaotic: [a("21:30 kết thúc ở nhà hàng."), b("KẾT THÚC GÌ? TAO MỚI KHỞI ĐỘNG GIỌNG!", "soc"), a("Thì còn after party tới 5 giờ sáng.", "batluc"), b("À. Vậy để dành giọng.", "cuoi")],
+    chaotic: [a("Nhắc lại lần nữa: 16:00 là phải có mặt."), b("16:00 LÀ CÓ MẶT, KHÔNG PHẢI 16:00 MỚI ĐI TẮM!", "soc"), a("Ủa, sao mày la luôn câu của tao?", "quau"), b("Tại tao biết tụi nó. Nói nhỏ không ai nghe đâu.", "cuoi")],
     cakhia: [a("16:00 nha cả lớp. Nhắc trước cho khỏi quên."), b("Ai nhắn “tới liền” thì phải đang ở ngoài đường, đừng nhắn từ trong mền.", "cuoi"), a("Lần này tao gọi video kiểm tra.", "quau")],
   },
   hoso: {

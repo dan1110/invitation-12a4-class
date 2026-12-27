@@ -8,9 +8,23 @@ import { Logo, SecretPetal, Stage, useStage } from "@/shared/Stage";
 import { pick, useCountdown } from "@/shared/hooks";
 import { Rsvp } from "@/shared/Rsvp";
 import { reo, type Chuong } from "@/shared/chuong";
+import { amTat, batNhac, nhacTT, theoDoiNhac } from "@/shared/am";
 import { hasGL } from "@/shared/three";
 import { buildRoom, type Room } from "./room";
+import CHIEU from "@/content/chieu.json";
 import "./lop.css";
+
+/** Slide cảm ơn: ảnh đã duyệt, chuyển mờ dần, không cắt mất mặt ai (nền là chính ảnh đó làm mờ). */
+function Chieu({ i }: { i: number }) {
+  const [da, setDa] = useState<number[]>([]);
+  useEffect(() => { setDa((o) => (o.includes(i) ? o : [...o.slice(-2), i])); const n = new Image(); n.src = CHIEU[(i + 1) % CHIEU.length].src; }, [i]);
+  return (
+    <div className="chieu" aria-hidden>
+      {da.map((k) => <figure key={k} className={k === i ? "on" : ""}><img className="mo" src={CHIEU[k].src} alt="" /><div className="khung"><img className="ro" src={CHIEU[k].src} width={CHIEU[k].w} height={CHIEU[k].h} alt="" /></div></figure>)}
+      <p className="chieu-so">{i + 1}/{CHIEU.length}</p>
+    </div>
+  );
+}
 
 function LiXi() {
   const [mo, setMo] = useState(-1), [loc, setLoc] = useState("");
@@ -41,9 +55,9 @@ function Inner() {
   useEffect(() => {
     if (!hasGL()) { setState("loi"); setInn(true); return; }
     let dead = false;
-    buildRoom(host.current!, (i) => { setPh(i); dlg.current?.showModal(); }, (i) => { setQua(i); room.current?.gift(i); }, () => batRef.current()).then((r) => {
+    buildRoom(host.current!, (i) => { setPh(i); dlg.current?.showModal(); }, (i) => quaRef.current(i), () => batRef.current()).then((r) => {
       if (dead) { r.dispose(); return; } room.current = r; setState("xong");
-      if (location.hash && location.hash !== "#mo") { setInn(true); r.phone("nghi"); setTimeout(() => { document.querySelector(location.hash)?.scrollIntoView(); setTimeout(() => r.jump(), 150); }, 60); }
+      if (location.hash && location.hash !== "#mo") { setInn(true); r.phone("nghi"); r.intro(false); batNhac(); setTimeout(() => { document.querySelector(location.hash)?.scrollIntoView(); setTimeout(() => r.jump(), 150); }, 60); }
     }).catch(() => { setState("loi"); setInn(true); });
     return () => { dead = true; room.current?.dispose(); room.current = null; };
   }, []);
@@ -72,12 +86,22 @@ function Inner() {
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
   }, [inn]);
   const nhac = () => { if (alo || inn || state !== "xong") return; setAlo(true); room.current?.phone("nghe"); room.current?.go("nghe"); at("goi"); };
-  const vao = () => { say([]); setInn(true); scrollTo(0, 0); room.current?.phone("nghi"); room.current?.go("mo"); };
+  const vao = () => { say([]); setInn(true); scrollTo(0, 0); room.current?.phone("nghi"); room.current?.go("mo"); room.current?.intro(true); batNhac(); };
   // Bắt MC 2: rời khỏi đoạn này là trò tự dừng
   const dungChoi = () => { setChoi(false); room.current?.hide(false); };
-  batRef.current = () => { const n = bat + 1; setBat(n); if (n >= 3) { dungChoi(); say(BAT_MC); } };
+  batRef.current = () => { const n = bat + 1; setBat(n); if (n >= 3) { room.current?.party(); dungChoi(); say(BAT_MC); } };
+  // mở hộp quà: chờ trống dồn xong mới hiện tên giải
+  const [dang, setDang] = useState(-1), [tat, setTat] = useState(false), hen = useRef(0), quaRef = useRef((i: number) => {});
+  quaRef.current = (i) => { if (dang >= 0) return; setQua(-1); setDang(i); room.current?.gift(i); clearTimeout(hen.current); hen.current = window.setTimeout(() => { setQua(i); setDang(-1); }, 1600); };
+  useEffect(() => { setTat(amTat()); return () => clearTimeout(hen.current); }, []);
+  // trạng thái nhạc để hiện dòng nhắc; nhạc vừa vang thì nhắc chỗ tắt trong vài giây
+  const [nt, setNt] = useState({ keu: false, cho: false, coFile: true }), [moi, setMoi] = useState(false);
+  useEffect(() => { let truoc = false, h = 0; const f = () => { const x = nhacTT(); setNt(x); if (x.keu && !truoc) { setMoi(true); clearTimeout(h); h = window.setTimeout(() => setMoi(false), 4500); } truoc = x.keu; }; f(); const bo = theoDoiNhac(f); return () => { bo(); clearTimeout(h); }; }, []);
   useEffect(() => { if (choi && cho2 !== "batmc") dungChoi(); }, [cho2, choi]); // eslint-disable-line
   const g = GIAI[qua];
+  // tới phần cảm ơn thì chạy slide, 4 giây một tấm; câu cảm ơn đổi theo
+  const [sl, setSl] = useState(0), chieu = inn && cho2 === "camon" && CHIEU.length > 0;
+  useEffect(() => { if (!chieu) return; const t = setInterval(() => { if (!document.hidden) setSl((x) => (x + 1) % CHIEU.length); }, 4000); return () => clearInterval(t); }, [chieu]);
   // nghe xong câu cuối (hoặc bấm Đóng) thì tự vào lớp
   useEffect(() => { if (alo && !inn && !busy) vao(); }, [alo, inn, busy]); // eslint-disable-line
   const t = TIMELINE[k];
@@ -86,17 +110,20 @@ function Inner() {
       <div className="lop-gl" ref={host} onClick={chamMay} aria-hidden />
       {state === "tai" && <p className="lop-tai" role="status">Đang mở cửa lớp…</p>}
       {state === "loi" && <p className="lop-loi">Máy này không chạy được 3D, nên mình xem bản chữ nha.</p>}
-      {cho && keu !== null && <button className="lop-chuong" onClick={() => { if (im) setIm(false); else if (keu) setIm(true); }}>{im ? "Bật chuông" : keu ? "Tắt chuông" : "Chạm để nghe chuông"}</button>}
+      {cho && keu !== null && <button className="lop-chuong chu-dai" onClick={() => { if (im) setIm(false); else if (keu) setIm(true); }}>{im ? "Bật chuông" : keu ? "Tắt chuông" : "Chạm để nghe chuông"}</button>}
       {!inn && state === "xong" && <div className="lop-vao">{alo
         ? <button className="phu" onClick={vao}>Biết rồi, cho vô lớp đi</button>
         : <><h1>Ban tổ chức đang gọi bạn</h1><p>Năm nào cũng gặp, nhưng năm nay tròn 10 năm.</p><button className="nut" onClick={nhac}>Nhấc máy</button><button className="phu" onClick={() => egg("khongnghe")}>Giả bộ không nghe</button></>}</div>}
+      {chieu && <Chieu i={sl} />}
+      {inn && <button className="lop-chuong" onClick={() => setTat(amTat(!tat))}>{tat ? (nt.coFile ? "♪ Bật nhạc" : "Bật tiếng") : (nt.coFile ? "♪ Tắt nhạc" : "Tắt tiếng")}</button>}
+      {inn && !tat && (nt.cho || moi) && <p className="lop-nhac" role="status">{nt.cho ? "Chạm bất kỳ đâu để bật nhạc" : "♪ Đang phát nhạc. Chạm nút góc trên để tắt"}</p>}
       {inn && <div className="lop-cuon" onClick={(e) => { if ((e.target as HTMLElement).closest("button,form,.the")) return; room.current?.tap(e.clientX, e.clientY); }}>
         <section id="mo" data-stop="mo"><div className="the nho"><h1><Logo>12A4</Logo> xin mời vào lớp</h1><p>{EVENT.years}, {EVENT.school}. Vuốt lên để đi quanh phòng.</p></div></section>
         <section id="thiep" data-stop="thiep"><div className="the"><h2>Có ai để thiệp trên bàn bạn</h2><Hen /><p>Mặc trắng, đen hoặc be.</p><button className="nut" onClick={() => at("sukien")}>Hỏi hai đứa trên bục giảng</button></div></section>
         <section id="timeline" data-stop="timeline" className="dai"><div className="the dinh" key={k}><p className="gio">{t.time}</p><h2>{t.title}</h2><p>{t.note}</p><div className="cham">{TIMELINE.map((x, i) => <i key={x.time} className={i === k ? "on" : ""} />)}</div></div></section>
         <section id="giai" data-stop="giai" className="vua"><div className="the"><p className="mo">Phần đặc biệt</p><h2>Ba hộp quà, ba giải</h2>
-          {g ? <><p className="gio">{g.ten}</p><p><b>{g.viet}.</b> {g.ai}</p><p>{g.chon} {g.vui}</p></> : <p>Chạm vào từng hộp quà để mở.</p>}
-          <div className="hang chip3">{GIAI.map((x, i) => <button key={x.ten} className={qua === i ? "on" : ""} aria-pressed={qua === i} onClick={() => { setQua(i); room.current?.gift(i); }}>Hộp {i + 1}</button>)}</div>
+          {dang >= 0 ? <><p className="gio">Hộp {dang + 1}…</p><p>Trống dồn… tèn ten!</p></> : g ? <><p className="gio">{g.ten}</p><p><b>{g.viet}.</b> {g.ai}</p><p>{g.chon} {g.vui}</p></> : <p>Chạm vào từng hộp quà để mở.</p>}
+          <div className="hang chip3">{GIAI.map((x, i) => <button key={x.ten} className={qua === i ? "on" : ""} aria-pressed={qua === i} onClick={() => quaRef.current(i)}>Hộp {i + 1}</button>)}</div>
           <p className="mo">{GIAI_NOTE}</p><button className="phu" onClick={() => at("giai")}>Nghe MC nói về giải</button></div></section>
         <section id="album" data-stop="album" className="vua"><div className="the"><h2>Tường cuối lớp</h2><p>Chạm vào ảnh trên tường để xem gần.</p></div></section>
         <section id="tro" data-stop="tro" className="vua"><div className="the"><p className="mo">Giờ ra chơi, trò 1</p><h2>Máy bay giấy tiên tri</h2><p className="boi" aria-live="polite">{f ?? "Phóng lên bảng, nó sẽ nói cho nghe."}</p><button className="nut" onClick={() => { room.current?.throwPlane(); setTimeout(() => setF((o) => pick(FORTUNES, o)), 1100); }}>Phóng</button></div></section>
@@ -106,7 +133,7 @@ function Inner() {
           {choi ? <><p className="boi" aria-live="polite">Bắt được {bat}/3. Thấy nó ở đâu thì chạm vào đó.</p><button className="phu" onClick={dungChoi}>Thôi, tha cho nó</button></>
             : <><p>MC 2 trốn khắp lớp. Bắt đủ 3 lần là thắng.</p><button className="nut" onClick={() => { setBat(0); setChoi(true); say([]); room.current?.hide(true); }}>{bat >= 3 ? "Chơi lại" : "Bắt đầu"}</button></>}</div></section>
         <section id="rsvp" data-stop="rsvp" className="vua"><div className="the to"><h2>Chỗ này của bạn</h2><p>Bạn tới hay không, chỗ này vẫn là của bạn.</p><Rsvp legend="Điểm danh" send="Dạ có!" /></div></section>
-        <section id="camon" data-stop="camon" className="vua"><div className="the"><h2>{CAM_ON.title}</h2><ul className="camon">{CAM_ON.lines.map((l) => <li key={l}>{l}</li>)}</ul><button className="nut" onClick={() => at("camon")}>Nghe hai MC cảm ơn</button></div></section>
+        <section id="camon" data-stop="camon" className="dai2"><div className="the cam"><h2>{CAM_ON.title}</h2><p className="cam-cau" key={sl % CAM_ON.lines.length} aria-live="polite">{CAM_ON.lines[sl % CAM_ON.lines.length]}</p><div className="cham">{CAM_ON.lines.map((l, k) => <i key={l} className={k === sl % CAM_ON.lines.length ? "on" : ""} />)}</div><button className="phu" onClick={() => at("camon")}>Nghe hai MC cảm ơn</button></div></section>
         <section id="ket" data-stop="ket"><div className="the"><button className="dem" onClick={() => { if (++n.current === 3) { n.current = 0; egg("dongho"); } }}>{c.d} ngày {c.h}:{c.m}:{c.s}</button><p>{c.ready && countdownLine(c.days)}</p><h2>{CLOSING}</h2><Hen gon nhac={false} /><div className="hang"><button className="nut" onClick={() => at("ket")}>Tan học</button><SecretPetal /></div></div></section>
       </div>}
       <dialog ref={dlg} className="lop-dlg" onClick={() => dlg.current?.close()}><img src={photoUrl(PHOTOS[ph])} alt={PHOTOS[ph].caption} /><p>{PHOTOS[ph].caption}</p><button className="nut">Treo lại</button></dialog>

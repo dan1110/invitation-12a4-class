@@ -45,7 +45,7 @@
 .lop .dai2{min-height:260svh}
 .chieu{position:fixed;inset:0;z-index:0;background:#140a0e;animation:hien .8s}
 @keyframes hien{from{opacity:0}}
-.chieu figure{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.chieu figure.on{opacity:1}
+.chieu figure{position:absolute;inset:0;opacity:0;transition:opacity .4s}.chieu figure.on{opacity:1}
 .chieu .mo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.45);transform:scale(1.15)}
 .chieu .khung{position:absolute;left:4%;right:4%;top:max(64px,calc(env(safe-area-inset-top) + 56px));bottom:min(44svh,290px);display:flex;align-items:center;justify-content:center}
 .chieu .ro{max-width:100%;max-height:100%;width:auto;height:auto;border:6px solid #fff8e8;box-shadow:0 16px 40px #000a;background:#fff8e8}

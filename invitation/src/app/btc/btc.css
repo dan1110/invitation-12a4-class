@@ -1,0 +1,8 @@
+.btc{max-width:960px;margin:0 auto;padding:20px 16px 60px;font:16px/1.5 var(--f-viet),sans-serif;color:#2a0c14}
+.btc header{display:flex;justify-content:space-between;align-items:center}.btc h1{font:800 30px var(--f-shan)}.btc h2{font:700 20px var(--f-shan);margin:22px 0 8px}
+.btc button{min-height:40px;padding:0 14px;border:2px solid #8a2a36;border-radius:8px;margin:4px 6px 4px 0;font-weight:600}.btc button.chinh,.btc nav .on{background:#8a2a36;color:#fff8e8}.btc button:disabled{opacity:.4}
+.btc nav{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}.canh{background:#ffe3c2;padding:10px 14px;border-radius:8px;margin:10px 0}.nho{opacity:.75;font-size:14.5px}
+.btc .so{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}.btc .so p{background:#fff8e8;border-radius:10px;padding:12px}.btc .so b{display:block;font:800 34px var(--f-shan);color:#b8232a}
+.btc table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.btc td,.btc th{border-bottom:1px solid #e2cda4;padding:8px 6px;text-align:left;vertical-align:top}.btc td.co{color:#2f6b3a;font-weight:700}.btc td.vang{opacity:.7}
+.btc .lb{background:#fff8e8;border-radius:10px;padding:12px;margin:8px 0}.btc textarea{width:100%;font:inherit;padding:10px;border:2px solid #8a2a36;border-radius:8px}.bxh li{margin:4px 0 4px 22px;list-style:decimal}
+@media(max-width:640px){.btc table thead{display:none}.btc tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #e2cda4;padding:6px 0}.btc td{border:0;padding:2px 6px}}

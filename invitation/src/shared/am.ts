@@ -1,0 +1,58 @@
+import { NHAC } from "@/content/nhac";
+/** Âm thanh tự tạo (không cần file). Chỉ kêu sau khi người xem đã chạm trang, và có nút tắt. */
+let ctx: AudioContext | null = null, tat = false, vol: GainNode | null = null;
+const mo = () => {
+  if (!ctx) { try { ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = 0.7; vol.connect(ctx.destination); } catch { return; } }
+  if (ctx.state === "suspended") ctx.resume().then(() => { thuPhat(); bao(); }).catch(() => {});
+  thuPhat();
+};
+if (typeof window !== "undefined") {
+  try { tat = localStorage.getItem("amtat") === "1"; } catch { /* chế độ riêng tư */ }
+  (["pointerdown", "touchend", "click", "keydown"] as const).forEach((e) => addEventListener(e, mo, { capture: true, passive: true }));
+}
+export const amTat = (v?: boolean) => { if (v !== undefined) { tat = v; try { localStorage.setItem("amtat", v ? "1" : ""); } catch { /* */ } if (v) el?.pause(); else thuPhat(); bao(); } return tat; };
+
+// ---- nhạc nền: bắt đầu từ lúc vào lớp; trình duyệt chặn thì chạm bất kỳ đâu sẽ phát ----
+let el: HTMLAudioElement | null = null, nhacG: GainNode | null = null, muon = false, coFile = true, vang = false;
+const subs = new Set<() => void>(); const bao = () => subs.forEach((f) => f());
+export const theoDoiNhac = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+/** keu: đang thật sự nghe được; cho: muốn phát mà còn chờ người xem chạm */
+export const nhacTT = () => { const keu = vang && coFile && ctx?.state === "running"; return { keu, cho: muon && !tat && coFile && !keu, coFile }; };
+function thuPhat() {
+  if (!muon || tat || !coFile || typeof document === "undefined" || document.hidden || !ctx || !vol) return;
+  if (!el) {
+    el = new Audio(NHAC.src); el.loop = true; el.preload = "auto";
+    el.addEventListener("error", () => { coFile = false; vang = false; bao(); }); el.addEventListener("playing", () => { vang = true; bao(); }); el.addEventListener("pause", () => { vang = false; bao(); });
+    try { const s = ctx.createMediaElementSource(el); nhacG = ctx.createGain(); nhacG.gain.value = 0; s.connect(nhacG).connect(vol); } catch { /* máy không cho nối, vẫn phát thẳng */ }
+  }
+  if (el.paused) el.play().then(() => { if (nhacG && ctx) { const t = ctx.currentTime; nhacG.gain.cancelScheduledValues(t); nhacG.gain.setValueAtTime(nhacG.gain.value, t); nhacG.gain.linearRampToValueAtTime(NHAC.to, t + 2.5); } bao(); }).catch(() => bao());
+}
+export function batNhac() { muon = true; mo(); }
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) el?.pause(); else thuPhat(); });
+const san = () => (!tat && ctx && vol && ctx.state === "running" && !document.hidden ? ctx : null);
+
+const nhieu = (c: AudioContext, d: number) => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * d), c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; return b; };
+function on(c: AudioContext, d: number, t: number, loc: BiquadFilterType, f: number, q = 0.8) {
+  const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = nhieu(c, d); b.type = loc; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(g).connect(vol!); s.start(t); return g.gain;
+}
+function not(c: AudioContext, f: number, t: number, d: number, to: number, kieu: OscillatorType = "triangle", f2?: number) {
+  const o = c.createOscillator(), g = c.createGain(); o.type = kieu; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(vol!); o.start(t); o.stop(t + d + 0.05);
+}
+
+/** Tiếng phấn rít: n nét, mỗi nét dai giây, bắt đầu sau tre giây */
+export function phan(n: number, dai: number, tre = 0) {
+  const c = san(); if (!c) return;
+  for (let k = 0; k < n; k++) { const t0 = c.currentTime + tre + k * dai, g = on(c, dai, t0, "bandpass", 2600 + k * 300, 0.9); g.setValueAtTime(0, t0); for (let x = 0; x < dai * 0.88; x += 0.07) g.setValueAtTime(0.04 + Math.random() * (Math.random() < 0.15 ? 0.4 : 0.16), t0 + x); g.setValueAtTime(0, t0 + dai * 0.9); }
+}
+/** Trống dồn dai giây, rồi chũm chọe và hợp âm "tèn ten" */
+export function tronDon(dai = 1.5) {
+  const c = san(); if (!c) return; const t0 = c.currentTime, g = on(c, dai, t0, "bandpass", 190, 1.1);
+  for (let x = 0; x < dai; x += 1 / 22) g.setValueAtTime((0.15 + 0.85 * (x / dai)) * (Math.round(x * 22) % 2 ? 0.25 : 1) * 0.9, t0 + x); g.setValueAtTime(0, t0 + dai);
+  const h = t0 + dai; not(c, 110, h, 0.45, 0.9, "sine", 45); const cc = on(c, 1.4, h, "highpass", 5000); cc.setValueAtTime(0.35, h); cc.exponentialRampToValueAtTime(0.001, h + 1.3);
+  [523, 659, 784, 1047].forEach((f, i) => not(c, f, h + 0.08 + i * 0.07, 1.1, 0.13));
+}
+/** Pháo hoa nổ xa */
+export function bum() {
+  const c = san(); if (!c) return; const t = c.currentTime + 0.2 + Math.random() * 0.2, g = on(c, 1.2, t, "lowpass", 260, 0.7); g.setValueAtTime(0.55, t); g.exponentialRampToValueAtTime(0.001, t + 1.1);
+  const r = on(c, 0.8, t + 0.15, "highpass", 4200); r.setValueAtTime(0, t); for (let x = 0.15; x < 0.8; x += 0.03) r.setValueAtTime(Math.random() < 0.35 ? 0.1 * Math.random() : 0, t + x); r.setValueAtTime(0, t + 0.8);
+}

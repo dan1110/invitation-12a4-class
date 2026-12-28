@@ -101,7 +101,7 @@ function Inner() {
   const g = GIAI[qua];
   // tới phần cảm ơn thì chạy slide, 4 giây một tấm; câu cảm ơn đổi theo
   const [sl, setSl] = useState(0), chieu = inn && cho2 === "camon" && CHIEU.length > 0;
-  useEffect(() => { if (!chieu) return; const t = setInterval(() => { if (!document.hidden) setSl((x) => (x + 1) % CHIEU.length); }, 4000); return () => clearInterval(t); }, [chieu]);
+  useEffect(() => { if (!chieu) return; const t = setInterval(() => { if (!document.hidden) setSl((x) => (x + 1) % CHIEU.length); }, 1200); return () => clearInterval(t); }, [chieu]);
   // nghe xong câu cuối (hoặc bấm Đóng) thì tự vào lớp
   useEffect(() => { if (alo && !inn && !busy) vao(); }, [alo, inn, busy]); // eslint-disable-line
   const t = TIMELINE[k];

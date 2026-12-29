@@ -1,6 +1,6 @@
 import { laBtc } from "@/lib/btc";
 import { Btc } from "./Btc";
-import "../vao/vao.css";
+import "./vao.css";
 import "./btc.css";
 
 export const metadata = { title: "BTC 12A4" };

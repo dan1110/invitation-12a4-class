@@ -1,4 +1,5 @@
 "use client";
+import { nhoNhac } from "./am";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EGGS, MCS, SCRIPTS, TONES, type Line, type Spot, type Tone } from "@/content/mc";
 import { Mc } from "./Mc";
@@ -47,9 +48,9 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
     if (line.audio) { const a = new Audio(line.audio); a.play().catch(() => {}); return () => a.pause(); }
     if (!coGiong) return;
     const u = new SpeechSynthesisUtterance(line.text);
-    if (voice) u.voice = voice; u.lang = voice?.lang ?? "vi-VN"; u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
+    if (voice) u.voice = voice; u.lang = voice?.lang ?? "vi-VN"; u.onstart = () => nhoNhac(true); u.onend = u.onerror = () => nhoNhac(false); u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
-    return () => speechSynthesis.cancel();
+    return () => { speechSynthesis.cancel(); nhoNhac(false); };
   }, [sound, line, voice, coGiong]);
 
   // Easter egg toàn trang: mỗi quả chỉ tự nổ một lần trong một lượt xem

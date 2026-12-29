@@ -29,6 +29,11 @@ function thuPhat() {
   if (el.paused) el.play().then(() => { if (nhacG && ctx) { const t = ctx.currentTime; nhacG.gain.cancelScheduledValues(t); nhacG.gain.setValueAtTime(nhacG.gain.value, t); nhacG.gain.linearRampToValueAtTime(NHAC.to, t + 2.5); } bao(); }).catch(() => bao());
 }
 export function batNhac() { muon = true; mo(); }
+/** MC đang đọc thành tiếng thì vặn nhỏ nhạc nền cho nghe rõ, đọc xong vặn lại */
+export function nhoNhac(nho: boolean) {
+  if (!nhacG || !ctx || el?.paused) return; const t = ctx.currentTime;
+  nhacG.gain.cancelScheduledValues(t); nhacG.gain.setValueAtTime(nhacG.gain.value, t); nhacG.gain.linearRampToValueAtTime(nho ? NHAC.to * 0.3 : NHAC.to, t + 0.4);
+}
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) el?.pause(); else thuPhat(); });
 const san = () => (!tat && ctx && vol && ctx.state === "running" && !document.hidden ? ctx : null);
 
@@ -52,8 +57,13 @@ export function tronDon(dai = 1.5) {
   const h = t0 + dai; not(c, 110, h, 0.45, 0.9, "sine", 45); const cc = on(c, 1.4, h, "highpass", 5000); cc.setValueAtTime(0.35, h); cc.exponentialRampToValueAtTime(0.001, h + 1.3);
   [523, 659, 784, 1047].forEach((f, i) => not(c, f, h + 0.08 + i * 0.07, 1.1, 0.13));
 }
-/** Pháo hoa nổ xa */
+/** Tiếng pháo hoa: tiếng nổ (có cả dải trung để loa điện thoại nghe được) rồi tiếng lách tách rơi xuống */
 export function bum() {
-  const c = san(); if (!c) return; const t = c.currentTime + 0.2 + Math.random() * 0.2, g = on(c, 1.2, t, "lowpass", 260, 0.7); g.setValueAtTime(0.55, t); g.exponentialRampToValueAtTime(0.001, t + 1.1);
-  const r = on(c, 0.8, t + 0.15, "highpass", 4200); r.setValueAtTime(0, t); for (let x = 0.15; x < 0.8; x += 0.03) r.setValueAtTime(Math.random() < 0.35 ? 0.1 * Math.random() : 0, t + x); r.setValueAtTime(0, t + 0.8);
+  const c = san(); if (!c) return; const t = c.currentTime + 0.05 + Math.random() * 0.1;
+  const tram = on(c, 1.4, t, "lowpass", 180, 0.7); tram.setValueAtTime(0.9, t); tram.exponentialRampToValueAtTime(0.001, t + 1.3);
+  const giua = on(c, 0.6, t, "bandpass", 700 + Math.random() * 400, 0.6); giua.setValueAtTime(0.7, t); giua.exponentialRampToValueAtTime(0.001, t + 0.45);
+  const dap = on(c, 0.15, t, "highpass", 1500); dap.setValueAtTime(0.5, t); dap.exponentialRampToValueAtTime(0.001, t + 0.08);
+  const r = on(c, 1.6, t + 0.2, "highpass", 3000); r.setValueAtTime(0, t);
+  for (let x = 0.2; x < 1.6; x += 0.025) r.setValueAtTime(Math.random() < 0.4 ? (0.32 * Math.random()) * (1.7 - x) : 0, t + x);
+  r.setValueAtTime(0, t + 1.6);
 }

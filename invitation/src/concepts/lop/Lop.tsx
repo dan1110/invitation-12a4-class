@@ -87,7 +87,7 @@ function Inner() {
     };
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
   }, [inn]);
-  const nhac = () => { if (alo || inn || state !== "xong") return; setAlo(true); room.current?.phone("nghe"); room.current?.go("nghe"); at("goi"); };
+  const nhac = () => { if (alo || inn || state !== "xong") return; setAlo(true); room.current?.phone("nghe"); room.current?.go("nghe"); at("goi"); batNhac(); };
   const vao = () => { say([]); setInn(true); scrollTo(0, 0); room.current?.phone("nghi"); room.current?.go("mo"); room.current?.intro(true); batNhac(); };
   // Bắt MC 2: rời khỏi đoạn này là trò tự dừng
   const dungChoi = () => { setChoi(false); room.current?.hide(false); };
@@ -117,7 +117,7 @@ function Inner() {
         ? <button className="phu" onClick={vao}>Biết rồi, cho vô lớp đi</button>
         : <><h1>Ban tổ chức đang gọi bạn</h1><p>Năm nào cũng gặp, nhưng năm nay tròn 10 năm.</p><button className="nut" onClick={nhac}>Nhấc máy</button><button className="phu" onClick={() => egg("khongnghe")}>Giả bộ không nghe</button></>}</div>}
       {chieu && <Chieu i={sl} />}
-      {inn && <button className="lop-chuong" onClick={() => setTat(amTat(!tat))}>{tat ? (nt.coFile ? "♪ Bật nhạc" : "Bật tiếng") : (nt.coFile ? "♪ Tắt nhạc" : "Tắt tiếng")}</button>}
+      {(inn || alo) && <button className="lop-chuong" onClick={() => setTat(amTat(!tat))}>{tat ? (nt.coFile ? "♪ Bật nhạc" : "Bật tiếng") : (nt.coFile ? "♪ Tắt nhạc" : "Tắt tiếng")}</button>}
       {inn && !tat && (nt.cho || moi) && <p className="lop-nhac" role="status">{nt.cho ? "Chạm bất kỳ đâu để bật nhạc" : "♪ Đang phát nhạc. Chạm nút góc trên để tắt"}</p>}
       {inn && <div className="lop-cuon" onClick={(e) => { if ((e.target as HTMLElement).closest("button,form,.the")) return; room.current?.tap(e.clientX, e.clientY); }}>
         <section id="mo" data-stop="mo"><div className="the nho"><h1><Logo>12A4</Logo> xin mời vào lớp</h1><p>{EVENT.years}, {EVENT.school}. Vuốt lên để đi quanh phòng.</p></div></section>

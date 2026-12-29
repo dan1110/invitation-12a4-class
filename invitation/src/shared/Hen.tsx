@@ -14,7 +14,7 @@ export function Hen({ gon, nhac = true }: { gon?: boolean; nhac?: boolean }) {
       <p className="hen-gio"><b>{EVENT.time}</b><span><strong>{EVENT.solarLabel}</strong>{EVENT.lunarDate}</span></p>
       {nhac && <p className="hen-nhac">{EVENT.nhac}</p>}
       {!gon && <><p className="hen-cho"><strong>{EVENT.venue}</strong>{EVENT.address}</p>
-        <p className="hen-nut"><button type="button" onClick={ics}>Lưu vào lịch</button><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${EVENT.venue}, Đông Ninh Hoà, Khánh Hoà`)}`} target="_blank" rel="noreferrer">Chỉ đường</a></p></>}
+        <p className="hen-nut"><button type="button" onClick={ics}>Lưu vào lịch</button><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${EVENT.venue}, H679+VP8 Đông Ninh Hòa, Khánh Hòa`)}`} target="_blank" rel="noreferrer">Chỉ đường</a></p></>}
     </div>
   );
 }

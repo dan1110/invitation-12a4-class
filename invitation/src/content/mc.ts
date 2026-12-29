@@ -46,9 +46,9 @@ export const SCRIPTS: Record<Spot, Record<Tone, Line[]>> = {
     cakhia: [a("Ban tổ chức không chịu trách nhiệm nếu bạn gặp lại hình cũ của mình."), b("Hình đâu có xấu. Tại hồi đó tụi mình gan quá thôi.", "cuoi"), a("Câu đó mà cũng gọi là an ủi hả?", "batluc")],
   },
   sukien: {
-    nhe: [a("16:00 Mùng 4 Tết, Dốc Lết Beach Garden. Mặc trắng, đen hoặc be nha."), b("Có ba màu thôi, mở tủ ra là có. Khỏi lấy cớ đi mua đồ.", "cuoi")],
+    nhe: [a("16:00 Mùng 4 Tết, Vườn Đồi Quán. Mặc trắng, đen hoặc be nha."), b("Có ba màu thôi, mở tủ ra là có. Khỏi lấy cớ đi mua đồ.", "cuoi")],
     nhay: [a("Trang phục: trắng, đen, be."), b("Áo trắng dính nước mắm thì tính là trắng hay be?"), a("Tính là đi thay áo.", "quau"), b("Vậy tao mặc đen cho chắc.", "cuoi")],
-    chaotic: [a("Địa điểm: Dốc Lết Beach Garden."), b("Có chữ beach hả? Vậy tao mặc quần bơi!", "cuoi"), a("Trắng, đen, be!", "quau"), b("Thì quần bơi màu be!", "cuoi"), a("Màu đó đứng xa nhìn ghê lắm. Đổi giùm.", "soc")],
+    chaotic: [a("Địa điểm: Vườn Đồi Quán."), b("Có chữ đồi hả? Vậy tao mang giày leo núi!", "cuoi"), a("Trắng, đen, be!", "quau"), b("Thì giày leo núi màu be!", "cuoi"), a("Màu đó đứng xa nhìn ghê lắm. Đổi giùm.", "soc")],
     cakhia: [a("Nhớ mặc trắng, đen hoặc be cho lên hình đẹp."), b("Áo thì lo được, còn cái mặt thì tự lo nha.", "cuoi"), a("Lớp mình ai cũng đẹp hết.", "quau"), b("Nó nói đó nha. Có gì bắt đền nó.", "cuoi")],
   },
   timeline: {
@@ -125,7 +125,7 @@ export const LIXI = [
 
 /** Chỉ hỏi về thông tin buổi tiệc đã xác nhận. Câu hỏi về kỷ niệm lớp chờ BTC cung cấp. */
 export const QUIZ = [
-  { q: "Tiệc diễn ra ở đâu?", options: ["Sân trường", "Dốc Lết Beach Garden", "Nhà MC 2"], answer: 1 },
+  { q: "Tiệc diễn ra ở đâu?", options: ["Sân trường", "Vườn Đồi Quán", "Nhà MC 2"], answer: 1 },
   { q: "Màu nào KHÔNG có trong dress code?", options: ["Be", "Trắng", "Xanh lá mạ"], answer: 2 },
   { q: "Mấy giờ check-in?", options: ["16:00", "Lúc nào rảnh", "21:30"], answer: 0 },
   { q: "Không tới được thì sao?", options: ["Bị gạch tên", "Vẫn là người nhà"], answer: 1 },

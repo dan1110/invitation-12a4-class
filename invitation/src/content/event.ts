@@ -9,8 +9,8 @@ export const EVENT = {
   time: "16:00",
   solarLabel: "Thứ Ba, 09/02/2027",
   dateConfirmed: true,
-  venue: "Dốc Lết Beach Garden",
-  address: "TDP Ninh Thuỷ 3, P. Đông Ninh Hoà",
+  venue: "Vườn Đồi Quán",
+  address: "H679+VP8, P. Đông Ninh Hoà, Khánh Hoà",
   nhac: "16:00 là có mặt, không phải 16:00 mới đi tắm.",
   dress: [
     { name: "Trắng", hex: "#fbf8f1" },

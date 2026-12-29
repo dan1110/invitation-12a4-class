@@ -9,7 +9,7 @@ export const canvasTex = (w: number, h: number, draw: (c: CanvasRenderingContext
 /** Nạp font của Next để vẽ lên canvas, trả về tên họ font */
 export async function fontOf(cssVar: string) {
   const fam = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim() || "sans-serif";
-  try { await document.fonts.load(`700 60px ${fam}`, "12A4 Năm Thanh Xuân Trường Dốc Lết ưởờế"); } catch { /* dùng font dự phòng */ }
+  try { await document.fonts.load(`700 60px ${fam}`, "12A4 Năm Thanh Xuân Trường Vườn Đồi Quán ưởờế"); } catch { /* dùng font dự phòng */ }
   return fam;
 }
 export const loadImg = (src: string) => new Promise<HTMLImageElement | null>((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });

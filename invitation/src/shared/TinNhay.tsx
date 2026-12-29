@@ -2,24 +2,34 @@
 import { useEffect, useRef, useState } from "react";
 
 type Tin = { id: string; chu: string; loi?: string; luc: string };
-/** Tin nhảy ở góc phải trên: hỏi máy chủ mỗi 10 giây (chỉ khi đang mở tab), mỗi tin hiện 5 giây, tối đa 3 tin cùng lúc */
+const NGHI = 10_000; // nghỉ giữa hai tin
+/** Tin nhảy góc dưới: lần lượt từng tin, mỗi tin hiện 5 giây (có lời nhắn thì 8 giây), nghỉ 10 giây rồi tin kế.
+ *  Hết vòng thì quay lại từ đầu. Ai mới gửi thì được chen lên trước. Cứ 20 giây hỏi máy chủ một lần. */
 export function TinNhay() {
-  const [hien, setHien] = useState<(Tin & { k: number })[]>([]), sau = useRef(""), dem = useRef(0);
+  const [hien, setHien] = useState<(Tin & { k: number }) | null>(null);
+  const ds = useRef<Tin[]>([]), moi = useRef<Tin[]>([]), da = useRef(new Map<string, string>()), vt = useRef(0), dem = useRef(0);
   useEffect(() => {
-    let dung = false, t: ReturnType<typeof setTimeout>;
-    const day = (ds: Tin[]) => ds.forEach((x, i) => setTimeout(() => {
-      const k = ++dem.current; setHien((h) => [...h.slice(-2), { ...x, k }]);
-      setTimeout(() => setHien((h) => h.filter((y) => y.k !== k)), x.loi ? 8200 : 5200);
-    }, i * 1400));
+    let dung = false, tHoi: ReturnType<typeof setTimeout>, tChay: ReturnType<typeof setTimeout>, lanDau = true;
     const hoi = async () => {
       if (!document.hidden) try {
-        const r = await fetch(`/api/tin${sau.current ? `?sau=${encodeURIComponent(sau.current)}` : ""}`, { cache: "no-store" });
-        if (r.ok) { const j = (await r.json()) as { ds: Tin[]; bay?: string }; const dau = !sau.current; if (j.ds.length) sau.current = j.ds[j.ds.length - 1].luc; else if (dau && j.bay) sau.current = j.bay; day(j.ds); }
+        const r = await fetch("/api/tin", { cache: "no-store" });
+        if (r.ok) {
+          const list = ((await r.json()) as { ds: Tin[] }).ds;
+          if (!lanDau) moi.current.push(...list.filter((t) => da.current.get(t.id) !== t.luc).reverse());
+          da.current = new Map(list.map((t) => [t.id, t.luc])); ds.current = list; lanDau = false;
+        }
       } catch { /* mạng chập chờn, lần sau hỏi lại */ }
-      if (!dung) t = setTimeout(hoi, 10_000);
+      if (!dung) tHoi = setTimeout(hoi, 20_000);
     };
-    t = setTimeout(hoi, 2500);
-    return () => { dung = true; clearTimeout(t); };
+    const chay = () => {
+      if (dung) return;
+      const t = moi.current.shift() ?? (ds.current.length ? ds.current[vt.current++ % ds.current.length] : null);
+      if (!t || document.hidden) { tChay = setTimeout(chay, 3000); return; }
+      const k = ++dem.current, lau = t.loi ? 8200 : 5200; setHien({ ...t, k });
+      tChay = setTimeout(() => { setHien(null); tChay = setTimeout(chay, NGHI); }, lau);
+    };
+    hoi(); tChay = setTimeout(chay, 3500);
+    return () => { dung = true; clearTimeout(tHoi); clearTimeout(tChay); };
   }, []);
-  return <div className="tin-nhay" aria-live="polite">{hien.map((x) => <p key={x.k} className={x.loi ? "dai" : ""}><b>{x.chu}</b>{x.loi && <q>{x.loi}</q>}</p>)}</div>;
+  return <div className="tin-nhay" aria-live="polite">{hien && <p key={hien.k} className={hien.loi ? "dai" : ""}><b>{hien.chu}</b>{hien.loi && <q>{hien.loi}</q>}</p>}</div>;
 }

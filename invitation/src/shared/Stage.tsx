@@ -12,14 +12,14 @@ export const readLS = <T,>(k: string, d: T): T => { try { return JSON.parse(loca
 export const writeLS = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
 
 function useVoice() {
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null), [co, setCo] = useState(false);
   useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window)) return; setCo(true);
     const f = () => setVoice(speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("vi")) ?? null);
     f(); speechSynthesis.addEventListener("voiceschanged", f);
     return () => { speechSynthesis.removeEventListener("voiceschanged", f); speechSynthesis.cancel(); };
   }, []);
-  return voice;
+  return { voice, co };
 }
 
 export function Stage({ look, children }: { look: Look; children: React.ReactNode }) {
@@ -28,10 +28,10 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
   const [i, setI] = useState(0);
   const [sound, setSound] = useState(false);
   const [embed, setEmbed] = useState(false);
-  const voice = useVoice();
+  const { voice, co: coGiong } = useVoice();
   const line = queue[i] ?? null;
 
-  useEffect(() => { setTone(readLS<Tone>("tone", "nhay")); setEmbed(new URLSearchParams(location.search).has("embed")); }, []);
+  useEffect(() => { setSound(readLS<boolean>("mcnoi", false)); setTone(readLS<Tone>("tone", "nhay")); setEmbed(new URLSearchParams(location.search).has("embed")); }, []);
 
   const say = useCallback((l: Line[]) => { setQueue(l); setI(0); }, []);
   const at = useCallback((s: Spot) => say(SCRIPTS[s][tone]), [say, tone]);
@@ -45,12 +45,12 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
   useEffect(() => {
     if (!sound || !line) return;
     if (line.audio) { const a = new Audio(line.audio); a.play().catch(() => {}); return () => a.pause(); }
-    if (!voice) return;
+    if (!coGiong) return;
     const u = new SpeechSynthesisUtterance(line.text);
-    u.voice = voice; u.lang = voice.lang; u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
+    if (voice) u.voice = voice; u.lang = voice?.lang ?? "vi-VN"; u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
     return () => speechSynthesis.cancel();
-  }, [sound, line, voice]);
+  }, [sound, line, voice, coGiong]);
 
   // Easter egg toàn trang: mỗi quả chỉ tự nổ một lần trong một lượt xem
   const live = useRef({ egg, busy: false });
@@ -98,7 +98,7 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
           <div className={`mc mc-${look}`} role="dialog" aria-label="Hai MC đang nói">
             <div className="mc-box">
               <div className="mc-tools">
-                {(voice || line.audio) && <button onClick={() => setSound(!sound)}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
+                {(coGiong || line.audio) && <button onClick={() => { const b = !sound; setSound(b); writeLS("mcnoi", b); }}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
                 <button onClick={() => setQueue([])}>Đóng</button>
               </div>
               <div className={`mc-face ${line.who === 1 ? "on" : ""}`}><Mc who={1} mood={line.who === 1 ? line.mood : queue[i - 1]?.who === 2 ? "batluc" : "thuong"} /></div>

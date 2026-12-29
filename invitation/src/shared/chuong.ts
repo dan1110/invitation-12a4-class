@@ -1,4 +1,5 @@
 /** Tiếng chuông điện thoại quay số, tự tạo bằng máy nên không cần file âm thanh. */
+import { moLoa } from "./loa";
 const CHU_KY = 2.8;
 /** Đang trong hồi "reng" hay không: reng, reng, nghỉ. Hình rung và tiếng dùng chung nhịp này. */
 export const dangReng = (t: number) => { const u = t % CHU_KY; return u < 0.62 || (u > 0.82 && u < 1.44); };
@@ -18,7 +19,7 @@ function thu(c: AudioContext) {
 export type Chuong = { mo: () => boolean; dung: (cach?: boolean) => void };
 /** Thử reo ngay. Trình duyệt chặn thì báo onState(false) và chờ người xem chạm trang (gọi mo). */
 export function reo(onState: (keu: boolean) => void): Chuong | null {
-  let c: AudioContext; try { c = new AudioContext(); } catch { return null; }
+  moLoa(); let c: AudioContext; try { c = new AudioContext(); } catch { return null; }
   const vol = c.createGain(); vol.gain.value = 0.3; vol.connect(c.destination);
   let src: AudioBufferSourceNode | null = null, xong = false;
   const chay = () => { if (xong) return; const keu = c.state === "running"; if (keu && !src) { src = c.createBufferSource(); src.buffer = thu(c); src.loop = true; src.connect(vol); src.start(0, (performance.now() / 1000) % CHU_KY); } onState(keu); };

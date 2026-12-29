@@ -1,8 +1,9 @@
 import { NHAC } from "@/content/nhac";
+import { moLoa } from "./loa";
 /** Âm thanh tự tạo (không cần file). Chỉ kêu sau khi người xem đã chạm trang, và có nút tắt. */
 let ctx: AudioContext | null = null, tat = false, vol: GainNode | null = null;
 const mo = () => {
-  if (!ctx) { try { ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = 0.7; vol.connect(ctx.destination); } catch { return; } }
+  if (!ctx) { moLoa(); try { ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = 0.7; vol.connect(ctx.destination); } catch { return; } }
   if (ctx.state === "suspended") ctx.resume().then(() => { thuPhat(); bao(); }).catch(() => {});
   thuPhat();
 };

@@ -85,7 +85,8 @@ function Inner() {
       r?.hour(id === "timeline" ? [16, 17, 18.8, 21.5, 24][i] : ({ mo: 16, thiep: 16, giai: 17.2, album: 17, tro: 17.4, lixi: 17.8, kiemtra: 18.3, batmc: 18.8, rsvp: 19.2, camon: 19.8, ket: 20 } as Record<string, number>)[id] ?? 17.4);
       if (id === "timeline" && !told) { told = true; atR.current("timeline"); }
     };
-    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
+    let hen = 0; const g = () => { if (!hen) hen = requestAnimationFrame(() => { hen = 0; f(); }); }; // mỗi khung hình tính một lần, đỡ giật khi lướt
+    f(); addEventListener("scroll", g, { passive: true }); addEventListener("resize", g); return () => { cancelAnimationFrame(hen); removeEventListener("scroll", g); removeEventListener("resize", g); };
   }, [inn]);
   const nhac = () => { if (alo || inn || state !== "xong") return; setAlo(true); room.current?.phone("nghe"); room.current?.go("nghe"); at("goi"); batNhac(); };
   const vao = () => { say([]); setInn(true); scrollTo(0, 0); room.current?.phone("nghi"); room.current?.go("mo"); room.current?.intro(true); batNhac(); };

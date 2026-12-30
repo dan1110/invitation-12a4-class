@@ -56,7 +56,7 @@
 @media(min-width:900px){.chieu .khung{left:40vw;right:4vw;top:76px;bottom:70px}.chieu-so{bottom:40px;margin:0}}
 /* máy nhỏ: nút chuông xuống dưới thanh trên; khung chữ không cao quá màn hình, dài thì cuộn bên trong */
 @media(max-width:440px){.lop-chuong.chu-dai{top:max(52px,calc(env(safe-area-inset-top) + 48px));height:40px;font-size:14px}}
-.the{max-height:calc(100svh - 74px);overflow-y:auto;overscroll-behavior:contain}
+.the{max-height:calc(100svh - 74px);overflow-y:auto}
 @media(max-height:700px){.the{padding:14px 16px 16px;gap:6px}.lop h2{font-size:clamp(22px,5.4vw,30px)}.lop .rs{gap:10px}.lop .rs .f input,.lop .rs .f textarea{padding:6px 4px}}
 .lop-nhac{position:fixed;z-index:4;right:8px;top:max(56px,calc(env(safe-area-inset-top) + 52px));padding:8px 14px;border-radius:18px;background:#1b1414d9;color:#fff3d6;font-size:14px;pointer-events:none;animation:hien .4s}
 .rs-loi{color:#ffd0c4;font-weight:700}.bc-dong{opacity:.8;font-style:italic;margin-top:8px}.bc{margin-top:10px}.bc small{opacity:.7;font-weight:400}

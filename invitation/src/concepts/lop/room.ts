@@ -176,7 +176,7 @@ export async function buildRoom(host: HTMLElement, onPhoto: (i: number) => void,
 
   // --- ánh sáng ---
   const hemi = new THREE.HemisphereLight("#fff0d2", "#a8604a", 1.5); scene.add(hemi);
-  const sun = new THREE.DirectionalLight("#ffb765", 5); sun.position.set(-11, 6.2, 2.5); sun.target.position.set(0, 0.4, -1.5); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 26 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+  const sun = new THREE.DirectionalLight("#ffb765", 5); sun.position.set(-11, 6.2, 2.5); sun.target.position.set(0, 0.4, -1.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(matchMedia("(pointer: coarse)").matches || innerWidth < 900 ? 1024 : 1536); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 26 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
   const warm = [-4, 1].map((z) => { const l = new THREE.PointLight("#ffb45a", 0, 14, 1.4); l.position.set(0, 2.7, z); scene.add(l); return l; });
   const back = new THREE.PointLight("#ffe2b8", 7, 8, 1.5); back.position.set(0, 3, 3.6); scene.add(back);
   scene.background = new THREE.Color("#3b1219");

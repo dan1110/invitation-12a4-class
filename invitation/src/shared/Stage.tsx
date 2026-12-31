@@ -1,5 +1,10 @@
 "use client";
-import { nhoNhac } from "./am";
+import { nhoNhac, phatGiong, taiTruocGiong, amTat } from "./am";
+import { maCau } from "@/content/ma-cau.mjs";
+import MC_AM from "@/content/mc-am.json";
+const CO_FILE = new Set(MC_AM as string[]);
+/** File giọng thu sẵn của câu này (nếu có) */
+const fileCau = (l: Line) => { const m = maCau(l.who, l.text); return CO_FILE.has(m) ? `/am/mc/${m}.mp3` : null; };
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EGGS, MCS, SCRIPTS, TONES, type Line, type Spot, type Tone } from "@/content/mc";
 import { Mc } from "./Mc";
@@ -46,7 +51,7 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
 
   useEffect(() => { setSound(readLS<boolean>("mcnoi", true)); setTone(readLS<Tone>("tone", "nhay")); setEmbed(new URLSearchParams(location.search).has("embed")); }, []);
 
-  const say = useCallback((l: Line[]) => { setQueue(l); setI(0); }, []);
+  const say = useCallback((l: Line[]) => { setQueue(l); setI(0); taiTruocGiong(l.map(fileCau).filter((x): x is string => !!x)); }, []);
   const at = useCallback((s: Spot) => say(SCRIPTS[s][tone]), [say, tone]);
   const egg = useCallback((id: string) => {
     if (!EGGS[id]) return;
@@ -58,6 +63,9 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
   useEffect(() => {
     if (!sound || !line) return;
     if (line.audio) { const a = new Audio(line.audio); a.play().catch(() => {}); return () => a.pause(); }
+    if (amTat()) return;
+    const f = fileCau(line);
+    if (f) { const dung = phatGiong(f); if (dung) return () => { dung(); nhoNhac(false); }; }
     if (!coGiong) return;
     const hen = docMc(line, voice);
     return () => { clearTimeout(hen); ngatMc(); nhoNhac(false); };
@@ -109,7 +117,7 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
           <div className={`mc mc-${look}`} role="dialog" aria-label="Hai MC đang nói">
             <div className="mc-box">
               <div className="mc-tools">
-                {(coGiong || line.audio) && <button onClick={() => { const b = !sound; setSound(b); writeLS("mcnoi", b); if (b && line && coGiong && !line.audio) docMc(line, voice); }}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
+                {(coGiong || line.audio || fileCau(line)) && <button onClick={() => { const b = !sound; setSound(b); writeLS("mcnoi", b); if (b && line && coGiong && !line.audio && !fileCau(line)) docMc(line, voice); }}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
                 <button onClick={() => setQueue([])}>Đóng</button>
               </div>
               <div className={`mc-face ${line.who === 1 ? "on" : ""}`}><Mc who={1} mood={line.who === 1 ? line.mood : queue[i - 1]?.who === 2 ? "batluc" : "thuong"} /></div>

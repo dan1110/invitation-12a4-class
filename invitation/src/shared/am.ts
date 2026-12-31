@@ -88,3 +88,26 @@ export function phaoHoa(bat: boolean): boolean {
 /** tạm im (ẩn tab, bấm tắt tiếng) nhưng vẫn nhớ là đang muốn nghe pháo */
 function dungPhao() { const m = phaoMuon; phaoHoa(false); phaoMuon = m; }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) dungPhao(); else if (phaoMuon) phaoHoa(true); });
+
+// ---- giọng MC thu sẵn: phát qua cùng đường với nhạc nền (đã mở khoá từ cú chạm đầu), nên điện thoại nào phát được nhạc là nghe được MC ----
+const giongDaTai = new Map<string, Promise<AudioBuffer>>(); let giongDang: AudioBufferSourceNode | null = null;
+function taiGiong(c: AudioContext, url: string) {
+  let p = giongDaTai.get(url);
+  if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)); giongDaTai.set(url, p); p.catch(() => giongDaTai.delete(url)); }
+  return p;
+}
+/** Tải sẵn mấy câu sắp nói cho bấm tới đâu nghe tới đó */
+export function taiTruocGiong(urls: string[]) { if (ctx) urls.forEach((u) => taiGiong(ctx!, u).catch(() => {})); }
+/** Phát một câu MC. Trả về hàm dừng, hoặc null nếu chưa phát được (người xem tắt tiếng / chưa chạm trang). */
+export function phatGiong(url: string): (() => void) | null {
+  if (!ctx || !vol || tat) return null; const c = ctx;
+  if (c.state !== "running") c.resume().catch(() => {});
+  let huy = false, s: AudioBufferSourceNode | null = null;
+  taiGiong(c, url).then((buf) => {
+    if (huy) return; try { giongDang?.stop(); } catch { /* */ }
+    s = c.createBufferSource(); s.buffer = buf; s.connect(vol!); const minh = s;
+    s.onended = () => { if (giongDang === minh) { giongDang = null; nhoNhac(false); } };
+    nhoNhac(true); s.start(); giongDang = s;
+  }).catch(() => {});
+  return () => { huy = true; if (s) { try { s.stop(); } catch { /* */ } } };
+}

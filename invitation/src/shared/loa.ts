@@ -12,7 +12,7 @@ export function moLoa() {
 function chamDau() {
   if (xong) return; xong = true; moLoa();
   try { const a = new Audio(IM); a.setAttribute("playsinline", ""); a.play().catch(() => {}); } catch { /* */ }
-  try { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch { /* */ }
+  try { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance("a"); u.volume = 0; u.rate = 2; u.lang = "vi-VN"; speechSynthesis.speak(u); } } catch { /* */ }
   (["touchend", "click", "keydown"] as const).forEach((e) => removeEventListener(e, chamDau, true));
 }
 if (typeof window !== "undefined") { moLoa(); (["touchend", "click", "keydown"] as const).forEach((e) => addEventListener(e, chamDau, { capture: true, passive: true })); }

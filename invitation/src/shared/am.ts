@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
   try { tat = localStorage.getItem("amtat") === "1"; } catch { /* chế độ riêng tư */ }
   (["pointerdown", "touchend", "click", "keydown"] as const).forEach((e) => addEventListener(e, mo, { capture: true, passive: true }));
 }
-export const amTat = (v?: boolean) => { if (v !== undefined) { tat = v; try { localStorage.setItem("amtat", v ? "1" : ""); } catch { /* */ } if (v) el?.pause(); else thuPhat(); bao(); } return tat; };
+export const amTat = (v?: boolean) => { if (v !== undefined) { tat = v; try { localStorage.setItem("amtat", v ? "1" : ""); } catch { /* */ } if (v) { el?.pause(); dungPhao(); } else { thuPhat(); if (phaoMuon) phaoHoa(true); } bao(); } return tat; };
 
 // ---- nhạc nền: bắt đầu từ lúc vào lớp; trình duyệt chặn thì chạm bất kỳ đâu sẽ phát ----
 let el: HTMLAudioElement | null = null, nhacG: GainNode | null = null, muon = false, coFile = true, vang = false;
@@ -67,3 +67,24 @@ export function bum() {
   for (let x = 0.2; x < 1.6; x += 0.025) r.setValueAtTime(Math.random() < 0.4 ? (0.32 * Math.random()) * (1.7 - x) : 0, t + x);
   r.setValueAtTime(0, t + 1.6);
 }
+
+// ---- tiếng pháo hoa thật (file của BTC): phát lặp suốt đoạn cuối, vào thì to dần, rời đi thì nhỏ dần rồi tắt ----
+let phaoBuf: AudioBuffer | null = null, phaoTai: Promise<void> | null = null, phaoNguon: AudioBufferSourceNode | null = null, phaoG: GainNode | null = null, phaoMuon = false;
+const PHAO_TO = 0.85;
+function taiPhao(c: AudioContext) {
+  phaoTai ??= fetch("/am/phao.mp3").then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { phaoBuf = b; }).catch(() => { phaoTai = null; });
+  return phaoTai;
+}
+/** Bật/tắt tiếng pháo hoa nền. Trả về false nếu chưa có file để phát (khi đó dùng tiếng tự tạo). */
+export function phaoHoa(bat: boolean): boolean {
+  phaoMuon = bat;
+  if (!bat) { if (phaoNguon && phaoG && ctx) { const t = ctx.currentTime, n = phaoNguon; phaoG.gain.cancelScheduledValues(t); phaoG.gain.setValueAtTime(phaoG.gain.value, t); phaoG.gain.linearRampToValueAtTime(0, t + 1.2); n.stop(t + 1.3); phaoNguon = null; } return true; }
+  const c = san(); if (!c) return false;
+  if (!phaoBuf) { taiPhao(c)?.then(() => { if (phaoMuon) phaoHoa(true); }); return false; }
+  if (phaoNguon) return true;
+  phaoG = c.createGain(); phaoG.connect(vol!); const s = c.createBufferSource(); s.buffer = phaoBuf; s.loop = true; s.connect(phaoG);
+  const t = c.currentTime; phaoG.gain.setValueAtTime(0, t); phaoG.gain.linearRampToValueAtTime(PHAO_TO, t + 1.5); s.start(t, Math.random() * 20); phaoNguon = s; return true;
+}
+/** tạm im (ẩn tab, bấm tắt tiếng) nhưng vẫn nhớ là đang muốn nghe pháo */
+function dungPhao() { const m = phaoMuon; phaoHoa(false); phaoMuon = m; }
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) dungPhao(); else if (phaoMuon) phaoHoa(true); });

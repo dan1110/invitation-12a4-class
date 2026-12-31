@@ -18,7 +18,7 @@ export function makeStage(host: HTMLElement, frame: (t: number, dt: number) => v
   // Điện thoại: vẽ ít điểm ảnh hơn (màn nhỏ nhìn không khác), không khử răng cưa; máy vẫn chậm thì tự hạ thêm
   const dt0 = matchMedia("(pointer: coarse)").matches || innerWidth < 900;
   const renderer = new THREE.WebGLRenderer({ antialias: !dt0, powerPreference: "high-performance" });
-  let tile = dt0 ? Math.min(devicePixelRatio, 1.3) : Math.min(devicePixelRatio, 1.75);
+  let tile = dt0 ? Math.min(devicePixelRatio, 1.3) : Math.min(devicePixelRatio, 1.5);
   renderer.setPixelRatio(tile);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   host.appendChild(renderer.domElement);

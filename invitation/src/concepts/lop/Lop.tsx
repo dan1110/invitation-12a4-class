@@ -15,6 +15,7 @@ import { hasGL } from "@/shared/three";
 import { buildRoom, type Room } from "./room";
 import CHIEU from "@/content/chieu.json";
 import "./lop.css";
+import "./mem.css";
 
 /** Slide cảm ơn: ảnh đã duyệt, chuyển mờ dần, không cắt mất mặt ai (nền là chính ảnh đó làm mờ). */
 function Chieu({ i }: { i: number }) {

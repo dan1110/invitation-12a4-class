@@ -68,3 +68,6 @@
 @media(prefers-reduced-motion:reduce){.tin-nhay p{animation:none}}
 .tin-nhay p{display:grid;gap:3px}.tin-nhay b{font-weight:700}.tin-nhay q{font-weight:400;font-style:italic;quotes:"“" "”";display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .tin-nhay p.dai{animation:tinVao .45s cubic-bezier(.2,1.6,.4,1) both,tinRa .4s ease-in 7.8s forwards}
+/* khung hình như ống kính: viền tối dần, hạt phim rất nhẹ */
+.lop-gl::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 45%,#0000 55%,#1a0a0661 100%)}
+.lop-gl::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

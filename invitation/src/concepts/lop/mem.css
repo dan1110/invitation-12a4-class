@@ -1,0 +1,47 @@
+/* ---- Mềm mại, mỏng nhẹ cho khung, nút, viền (chữ giữ nguyên kiểu cũ). Bỏ import "./mem.css" trong Lop.tsx là về lại như cũ ---- */
+.lop{--hong:#b4434c;--ke:#ead8cc;--giay:#fffbf5f2}
+
+/* màn mở đầu: nền mờ dịu hơn */
+.lop-vao{background:linear-gradient(#2a0c1400,#2a0c14b0 38%,#26101599);padding-top:120px}
+
+/* nút: viên thuốc, không bóng cứng */
+.nut,.lop .rs-send{background:var(--hong);border-radius:999px;padding:0 22px;line-height:1.15;box-shadow:0 8px 22px -10px #b4434ccc;transition:transform .2s,box-shadow .2s}
+.nut:active,.lop .rs-send:active{transform:scale(.97);box-shadow:0 4px 12px -8px #b4434ccc}
+.phu{text-decoration-thickness:1px;text-underline-offset:6px}
+
+/* khung chữ: giấy mỏng, bo tròn, bóng loang nhẹ */
+.the{background:var(--giay);border-radius:22px;padding:22px;gap:10px;box-shadow:0 1px 0 #fff inset,0 24px 50px -24px #2a0c1499,0 2px 8px -4px #2a0c1426;border:1px solid #ffffffb0}
+.the::before{display:none}
+.cham{gap:5px}.cham i{height:3px;border-radius:2px;background:var(--ke)}.cham .on{background:var(--hong)}
+
+/* điểm danh */
+.lop .rs-opt{border:1px solid var(--ke);border-radius:999px;min-height:48px;background:#fff9;transition:background .2s,color .2s,border-color .2s}
+.lop .rs-opt.on{background:var(--hong);color:#fff8f2;border-color:var(--hong)}
+.lop .rs .f input,.lop .rs .f textarea{border-bottom:1px solid var(--ke);transition:border-color .2s}
+.lop .rs .f input:focus,.lop .rs .f textarea:focus{outline:0;border-bottom-color:var(--hong)}
+.lop .hen-nut>*{text-decoration-thickness:1px;text-underline-offset:6px}
+
+/* các nút nổi trên cùng */
+.lop-chuong{background:#fffbf5e6;box-shadow:0 6px 18px -10px #0006}
+.pv-bar>*{background:#1b141499;border-color:#fff3}
+.lop-nhac{background:#1b141499}
+
+/* MC: bảng đen viền gỗ thành tấm kính tối, viền mảnh */
+.mc-lop .mc-say{background:#24302bf0;border:1px solid #ffffff2a;border-radius:18px;box-shadow:0 18px 40px -20px #000c}
+.mc-lop .mc-tools button{background:#ffffff1c;border:1px solid #ffffff26;height:38px}
+.mc-lop .mc-tools{top:9px}
+
+/* trò chơi */
+.chip3 button{border:1px solid var(--ke);background:#fff9}.chip3 .on{background:var(--hong);border-color:var(--hong);color:#fff8f2}
+.lixi button{border-radius:12px;background:linear-gradient(#cf4a50,#b8353c);box-shadow:0 10px 20px -12px #6d1220}
+.lixi button::before{background:#c03f46;border-radius:12px 12px 50% 50%/12px 12px 22px 22px}
+.dapan button{border:1px solid var(--ke);border-radius:14px;background:#fff9}
+.dapan .dung{background:#5d8a63;border-color:#5d8a63}.dapan .sai{background:var(--hong);border-color:var(--hong)}
+
+/* slide ảnh */
+.chieu .ro{border:0;border-radius:14px;box-shadow:0 20px 50px -18px #000c}
+.lop-dlg img{border:0;border-radius:16px}
+
+/* tin nhảy góc dưới */
+.tin-nhay p{background:#fffbf5f5;border:1px solid #ead8cc;border-radius:16px;box-shadow:0 12px 30px -14px #0008;animation-timing-function:cubic-bezier(.2,.9,.3,1),ease-in}
+@keyframes tinVao{from{transform:translateY(14px);opacity:0}}@keyframes tinRa{to{transform:translateY(8px);opacity:0}}

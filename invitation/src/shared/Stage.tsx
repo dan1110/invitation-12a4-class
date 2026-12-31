@@ -12,6 +12,18 @@ export const useStage = () => useContext(Ctx)!;
 export const readLS = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return d; } };
 export const writeLS = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
 
+/** MC đọc một câu. Giữ câu đang đọc trong biến chung (Chrome Android hay "quên" câu đọc dở),
+ *  đang đọc dở thì ngắt rồi chờ một nhịp mới đọc câu mới (đọc ngay sau khi ngắt thì điện thoại hay nuốt mất câu). */
+let dangDoc: SpeechSynthesisUtterance | null = null, ngatLuc = -1e9;
+const ngatMc = () => { ngatLuc = performance.now(); speechSynthesis.cancel(); };
+function docMc(line: Line, voice: SpeechSynthesisVoice | null) {
+  if (dangDoc && dangDoc.text === line.text && (speechSynthesis.speaking || speechSynthesis.pending)) return undefined; // đang đọc đúng câu này rồi
+  const u = new SpeechSynthesisUtterance(line.text);
+  if (voice) u.voice = voice; u.lang = voice?.lang ?? "vi-VN"; u.onstart = () => nhoNhac(true); u.onend = u.onerror = () => { nhoNhac(false); if (dangDoc === u) dangDoc = null; }; u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
+  const ban = speechSynthesis.speaking || speechSynthesis.pending || performance.now() - ngatLuc < 150; if (ban) ngatMc();
+  const doc = () => { dangDoc = u; speechSynthesis.resume(); speechSynthesis.speak(u); };
+  if (!ban) { doc(); return undefined; } return window.setTimeout(doc, 120);
+}
 function useVoice() {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null), [co, setCo] = useState(false);
   useEffect(() => {
@@ -32,7 +44,7 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
   const { voice, co: coGiong } = useVoice();
   const line = queue[i] ?? null;
 
-  useEffect(() => { setSound(readLS<boolean>("mcnoi", false)); setTone(readLS<Tone>("tone", "nhay")); setEmbed(new URLSearchParams(location.search).has("embed")); }, []);
+  useEffect(() => { setSound(readLS<boolean>("mcnoi", true)); setTone(readLS<Tone>("tone", "nhay")); setEmbed(new URLSearchParams(location.search).has("embed")); }, []);
 
   const say = useCallback((l: Line[]) => { setQueue(l); setI(0); }, []);
   const at = useCallback((s: Spot) => say(SCRIPTS[s][tone]), [say, tone]);
@@ -47,10 +59,8 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
     if (!sound || !line) return;
     if (line.audio) { const a = new Audio(line.audio); a.play().catch(() => {}); return () => a.pause(); }
     if (!coGiong) return;
-    const u = new SpeechSynthesisUtterance(line.text);
-    if (voice) u.voice = voice; u.lang = voice?.lang ?? "vi-VN"; u.onstart = () => nhoNhac(true); u.onend = u.onerror = () => nhoNhac(false); u.pitch = line.who === 1 ? 0.8 : 1.5; u.rate = line.who === 1 ? 1 : 1.2;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-    return () => { speechSynthesis.cancel(); nhoNhac(false); };
+    const hen = docMc(line, voice);
+    return () => { clearTimeout(hen); ngatMc(); nhoNhac(false); };
   }, [sound, line, voice, coGiong]);
 
   // Easter egg toàn trang: mỗi quả chỉ tự nổ một lần trong một lượt xem
@@ -99,7 +109,7 @@ export function Stage({ look, children }: { look: Look; children: React.ReactNod
           <div className={`mc mc-${look}`} role="dialog" aria-label="Hai MC đang nói">
             <div className="mc-box">
               <div className="mc-tools">
-                {(coGiong || line.audio) && <button onClick={() => { const b = !sound; setSound(b); writeLS("mcnoi", b); }}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
+                {(coGiong || line.audio) && <button onClick={() => { const b = !sound; setSound(b); writeLS("mcnoi", b); if (b && line && coGiong && !line.audio) docMc(line, voice); }}>{sound ? "Tắt tiếng" : "Nghe tiếng"}</button>}
                 <button onClick={() => setQueue([])}>Đóng</button>
               </div>
               <div className={`mc-face ${line.who === 1 ? "on" : ""}`}><Mc who={1} mood={line.who === 1 ? line.mood : queue[i - 1]?.who === 2 ? "batluc" : "thuong"} /></div>
